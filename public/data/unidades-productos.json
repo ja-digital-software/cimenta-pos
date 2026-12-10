@@ -1,0 +1,88 @@
+{
+  "prod-1794946817827": [
+    {
+      "unidadMedida": "TONELADA",
+      "unidadEtiqueta": "Ton",
+      "precioUnitario": 20500,
+      "permiteDecimales": true,
+      "pasoIncremento": 0.5,
+      "modoEquivalenciaStock": "UNIDADES_POR_PRINCIPAL",
+      "valorEquivalenciaStock": 1,
+      "aplicaDescuentoUnidadCompleta": false
+    },
+    {
+      "unidadMedida": "PIEZA",
+      "unidadEtiqueta": "Pza",
+      "precioUnitario": 142,
+      "permiteDecimales": false,
+      "pasoIncremento": 1,
+      "modoEquivalenciaStock": "UNIDADES_POR_PRINCIPAL",
+      "valorEquivalenciaStock": 150,
+      "aplicaDescuentoUnidadCompleta": true,
+      "tipoDescuento": "PRECIO_TONELADA_MAYOREO",
+      "cantidadMinimaDescuento": 75,
+      "precioMayoreoPorUnidad": 136.6,
+      "piezasPorToneladaReferencia": 150
+    }
+  ],
+  "prod-1795024319519": [
+    {
+      "unidadMedida": "TONELADA",
+      "unidadEtiqueta": "Ton",
+      "precioUnitario": 2200,
+      "permiteDecimales": true,
+      "pasoIncremento": 0.5,
+      "modoEquivalenciaStock": "UNIDADES_POR_PRINCIPAL",
+      "valorEquivalenciaStock": 1,
+      "aplicaDescuentoUnidadCompleta": false
+    },
+    {
+      "unidadMedida": "BULTO",
+      "unidadEtiqueta": "Bulto 50kg",
+      "precioUnitario": 120,
+      "permiteDecimales": false,
+      "pasoIncremento": 1,
+      "pesoBultoKg": 50,
+      "modoEquivalenciaStock": "UNIDADES_POR_PRINCIPAL",
+      "valorEquivalenciaStock": 20,
+      "aplicaDescuentoUnidadCompleta": false
+    }
+  ],
+  "prod-cemento-tolteca": [
+    {
+      "unidadMedida": "BULTO",
+      "unidadEtiqueta": "Bulto 50kg",
+      "precioUnitario": 265,
+      "permiteDecimales": false,
+      "pasoIncremento": 1,
+      "modoEquivalenciaStock": "UNIDADES_POR_PRINCIPAL",
+      "valorEquivalenciaStock": 1,
+      "aplicaDescuentoUnidadCompleta": false
+    },
+    {
+      "unidadMedida": "TONELADA",
+      "unidadEtiqueta": "Ton (20 Bultos)",
+      "precioUnitario": 5200,
+      "permiteDecimales": true,
+      "pasoIncremento": 0.5,
+      "modoEquivalenciaStock": "PRINCIPAL_POR_UNIDAD",
+      "valorEquivalenciaStock": 20,
+      "aplicaDescuentoUnidadCompleta": true,
+      "tipoDescuento": "MONTO",
+      "valorDescuento": 150,
+      "cantidadMinimaDescuento": 1
+    }
+  ],
+  "prod-tinaco-1100": [
+    {
+      "unidadMedida": "PIEZA",
+      "unidadEtiqueta": "Pza",
+      "precioUnitario": 2490,
+      "permiteDecimales": false,
+      "pasoIncremento": 1,
+      "modoEquivalenciaStock": "UNIDADES_POR_PRINCIPAL",
+      "valorEquivalenciaStock": 1,
+      "aplicaDescuentoUnidadCompleta": false
+    }
+  ]
+}

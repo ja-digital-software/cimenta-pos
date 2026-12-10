@@ -1,0 +1,138 @@
+{
+  "name": "cimenta-pos",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cimenta — Punto de Venta para Materiales de Construcción (J&A Digital Software)",
+  "author": "J&A Digital Software",
+  "main": "electron/main.js",
+  "scripts": {
+    "dev": "next dev",
+    "build": "prisma generate && next build && node scripts/prepare-standalone.mjs",
+    "start": "next start",
+    "lint": "next lint",
+    "db:push": "prisma db push",
+    "db:seed": "tsx prisma/seed.ts",
+    "db:studio": "prisma studio",
+    "generate:icon": "node scripts/generate-icon.mjs",
+    "version:bump": "node scripts/bump-version.mjs",
+    "prepare:standalone": "node scripts/prepare-standalone.mjs",
+    "electron:dev": "node scripts/electron-dev.mjs",
+    "dist:win": "node scripts/generate-icon.mjs && npm run build && electron-builder --win --x64 --publish never",
+    "dist:win:publish": "node scripts/generate-icon.mjs && npm run build && electron-builder --win --x64 --publish always"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
+  "dependencies": {
+    "@ngrok/ngrok": "^1.8.0",
+    "@prisma/client": "^5.22.0",
+    "electron-updater": "^6.3.9",
+    "lucide-react": "^0.460.0",
+    "next": "^14.2.18",
+    "qrcode": "^1.5.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.6",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "autoprefixer": "^10.4.20",
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8",
+    "postcss": "^8.4.49",
+    "prisma": "^5.22.0",
+    "tailwindcss": "^3.4.15",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3"
+  },
+  "build": {
+    "appId": "com.jadigital.cimenta",
+    "productName": "Cimenta",
+    "copyright": "J&A Digital Software",
+    "asar": true,
+    "asarUnpack": [
+      "node_modules/@ngrok/**/*"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron/**/*",
+      "build/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": ".next/standalone",
+        "to": "standalone",
+        "filter": [
+          "**/*",
+          "**/.env"
+        ]
+      },
+      {
+        "from": "prisma/template",
+        "to": "prisma/template",
+        "filter": [
+          "cimenta-seed.db"
+        ]
+      },
+      {
+        "from": "prisma",
+        "to": "prisma",
+        "filter": [
+          "schema.prisma"
+        ]
+      },
+      {
+        "from": "build",
+        "to": "build",
+        "filter": [
+          "icon.png",
+          "icon.ico"
+        ]
+      },
+      {
+        "from": ".next/standalone/public",
+        "to": "public",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Cimenta-Setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "deleteAppDataOnUninstall": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Cimenta",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "uninstallDisplayName": "Cimenta POS"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "ja-digital-software",
+        "repo": "cimenta-pos",
+        "releaseType": "release"
+      }
+    ]
+  }
+}

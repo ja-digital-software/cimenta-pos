@@ -1,0 +1,18 @@
+{
+  "name": "Cimenta POS — J&A Digital Software",
+  "short_name": "Cimenta",
+  "description": "Punto de Venta para Materiales de Construcción — Control firme desde el patio hasta la obra. Desarrollado por J&A Digital Software.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F8F9FA",
+  "theme_color": "#0F172A",
+  "orientation": "landscape-primary",
+  "icons": [
+    {
+      "src": "/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

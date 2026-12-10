@@ -1,0 +1,38 @@
+[
+  {
+    "id": "marca-moctezuma",
+    "nombre": "Moctezuma",
+    "palabraClave": "moctezuma",
+    "imagenUrl": "/api/uploads/marca_moctezuma_1795025294156_vmt5h.jpg"
+  },
+  {
+    "id": "marca-calidra",
+    "nombre": "Calidra",
+    "palabraClave": "calidra",
+    "imagenUrl": "/api/uploads/marca_calidra_1795025354248_5418q.jpg"
+  },
+  {
+    "id": "marca-armex",
+    "nombre": "Armex",
+    "palabraClave": "armex",
+    "imagenUrl": "/api/uploads/marca_armex_1795025533869_tgf82.jpg"
+  },
+  {
+    "id": "marca-1794955228449",
+    "nombre": "Cruz Azul",
+    "palabraClave": "cruz azul",
+    "imagenUrl": "/api/uploads/marca_cruz_azul_1795025399275_vdrpq.jpg"
+  },
+  {
+    "id": "marca-1794955332208",
+    "nombre": "Cemex",
+    "palabraClave": "cemex",
+    "imagenUrl": "/api/uploads/marca_cemex_1794955332271_m967n.jpg"
+  },
+  {
+    "id": "marca-1795025214658",
+    "nombre": "Rotoplas",
+    "palabraClave": "rotoplas",
+    "imagenUrl": "/api/uploads/marca_rotoplas_1795025215538_m77fd.jpg"
+  }
+]

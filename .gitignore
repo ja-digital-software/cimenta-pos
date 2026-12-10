@@ -1,0 +1,17 @@
+node_modules
+.next
+out
+prisma/*.db
+prisma/*.db-journal
+.env
+public/uploads/*
+!public/uploads/.gitkeep
+
+
+node_modules/
+.next/
+dist/
+out/
+*.exe
+*.blockmap
+.env

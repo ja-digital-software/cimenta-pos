@@ -1,0 +1,175 @@
+// ============================================================================
+// SISTEMA POS WEB (PWA) - CASA DE MATERIALES DE CONSTRUCCIÓN (MATERIALISTA)
+// Esquema de Base de Datos Prisma ORM
+// Configurado con SQLite (file:./dev.db) para ejecución local inmediata
+// Compatible también con MySQL de XAMPP o PostgreSQL en producción
+// ============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  // SQLite local (file:./dev.db).
+  // Para MySQL de XAMPP cambiar a: provider = "mysql" y DATABASE_URL="mysql://root:@localhost:3306/pos_materialista"
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// Valores Semánticos Soportados (Validados en TypeScript y API):
+// - categoria:      "POLVOS" | "ACEROS" | "CEMENTOS" | "PLOMERIA" | "FERRETERIA"
+// - unidadMedida:   "M2" | "TONELADA" | "BULTO" | "PIEZA" | "METRO" | "KG" | "LITRO" | "MILLAR"
+// - estatusEntrega: "EN_PATIO" | "EN_RUTA" | "ENTREGADO" | "CANCELADO"
+// - estatusPago:    "PAGADO" (Verde) | "EN_REVISION" (Ámbar) | "PENDIENTE"
+// - metodoPago:     "EFECTIVO" | "TRANSFERENCIA" | "CREDITO" | "TARJETA"
+// - tipoArchivo:    "EVIDENCIA_CARGA" | "EVIDENCIA_ENTREGA" | "FIRMA_RECIBIDO" | "COMPROBANTE_TRANSFERENCIA"
+// ============================================================================
+
+// ============================================================================
+// 1. TABLA: Productos (Módulo de Inventarios Automatizado con Soporte Decimal)
+// ============================================================================
+model Productos {
+  id               String        @id @default(cuid())
+  codigo           String        @unique // Ej. "POL-001", "ACE-001"
+  nombre           String        // Ej. "Arena de Mina Cernida", "Varilla Corrugada 3/8 (Grado 42)"
+  descripcion      String?
+  categoria        String        // "POLVOS" | "ACEROS" | "CEMENTOS" | "PLOMERIA" | "FERRETERIA"
+  unidadMedida     String        // "M2" | "TONELADA" | "BULTO" | "PIEZA" | "METRO" | "KG" | "LITRO" | "MILLAR"
+  unidadEtiqueta   String        // Etiqueta legible: "m²", "Ton", "Bulto 50kg", "Pza", "kg"
+  permiteDecimales Boolean       @default(true) // true para m², Ton, kg; false para piezas/bultos enteros
+  pasoIncremento   Float         @default(0.5)  // Incremento sugerido en UI (ej. 0.25, 0.5, 1)
+  precioUnitario   Float         // Precio de venta por unidad de medida
+  costoUnitario    Float?        // Costo de reposición para cálculo de margen
+  stockActual      Float         @default(0)    // Soporta decimales (ej. 34.5 m², 12.75 Ton)
+  stockMinimo      Float         @default(5)    // Nivel de alerta de stock mínimo
+  ubicacionPatio   String?       // Ej. "Patio Norte - Bahía 1", "Nave Acero - Rack A"
+  activo           Boolean       @default(true)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  detallesNota     DetalleNota[]
+
+  @@index([categoria])
+  @@index([nombre])
+  @@index([codigo])
+  @@map("productos")
+}
+
+// ============================================================================
+// 2. TABLA: Clientes (Constructoras, Maestros de Obra, Público en General)
+// ============================================================================
+model Clientes {
+  id                   String          @id @default(cuid())
+  codigoCliente        String          @unique // Ej. "CLI-001"
+  nombre               String          // Nombre completo o Razón Social
+  rfc                  String?
+  telefono             String?
+  email                String?
+  direccionObraDefault String?         // Dirección predeterminada de entrega en obra
+  contactoObra         String?         // Nombre del residente o encargado de recibir
+  limiteCredito        Float           @default(0)
+  saldoPendiente       Float           @default(0)
+  activo               Boolean         @default(true)
+  createdAt            DateTime        @default(now())
+  updatedAt            DateTime        @updatedAt
+
+  notasRemision        NotasRemision[]
+
+  @@index([nombre])
+  @@index([telefono])
+  @@map("clientes")
+}
+
+// ============================================================================
+// 3. TABLA: NotasRemision (Cabecera de Venta, Entrega en Obra y Estatus Pago)
+// ============================================================================
+model NotasRemision {
+  id                   String             @id @default(cuid())
+  folio                String             @unique // Ej. "NR-1042"
+  codigoQrToken        String             @unique @default(uuid()) // Token único para el QR de la nota
+  clienteId            String?
+  cliente              Clientes?          @relation(fields: [clienteId], references: [id], onDelete: SetNull)
+  nombreCliente        String             // Snapshot del nombre del cliente o "Público en General"
+  telefonoCliente      String?
+  direccionEntregaObra String             // Dirección de entrega en obra o "Entrega en Patio / Mostrador"
+  referenciaObra       String?            // Ej. "Frente a escuela, portón negro, recibe Ing. Méndez"
+  choferAsignado       String?            // Ej. "Camión Volteo #01 - Pedro Sánchez"
+  estatusEntrega       String             @default("EN_PATIO") // "EN_PATIO" | "EN_RUTA" | "ENTREGADO" | "CANCELADO"
+  estatusPago          String             @default("PENDIENTE") // "PAGADO" | "PENDIENTE" | "EN_REVISION"
+  metodoPago           String             @default("EFECTIVO") // "EFECTIVO" | "TRANSFERENCIA" | "CREDITO" | "TARJETA"
+  subtotal             Float
+  impuestos            Float              @default(0)
+  descuento            Float              @default(0)
+  total                Float
+  montoPagado          Float              @default(0)
+  observaciones        String?
+  operadorCajero       String             @default("Operador Caja 01")
+  inventarioDescontado Boolean            @default(true)
+  esCotizacion         Boolean            @default(false)
+  fechaExpiracion      DateTime?
+  alertaRevisionVista  Boolean            @default(false) // false cuando un cliente acaba de subir comprobante
+  fechaEmision         DateTime           @default(now())
+  fechaEntrega         DateTime?
+  fechaValidacionPago  DateTime?
+  updatedAt            DateTime           @updatedAt
+
+  detalles             DetalleNota[]
+  archivosAdjuntos     ArchivosAdjuntos[]
+
+  @@index([folio])
+  @@index([esCotizacion])
+  @@index([estatusPago])
+  @@index([estatusEntrega])
+  @@index([fechaEmision])
+  @@index([clienteId])
+  @@map("notas_remision")
+}
+
+// ============================================================================
+// 4. TABLA: DetalleNota (Partidas de Materiales con Soporte Decimal)
+// ============================================================================
+model DetalleNota {
+  id               String        @id @default(cuid())
+  notaRemisionId   String
+  notaRemision     NotasRemision @relation(fields: [notaRemisionId], references: [id], onDelete: Cascade)
+  productoId       String?
+  producto         Productos?    @relation(fields: [productoId], references: [id], onDelete: SetNull)
+  codigoProducto   String        // Snapshot SKU
+  nombreProducto   String        // Snapshot nombre del material
+  categoria        String        // Snapshot categoría
+  cantidad         Float         // Soporta decimales: ej. 0.5 (m²), 1.5 (ton), 20 (bultos)
+  unidadEtiqueta   String        // Ej. "m²", "Ton", "Bulto 50kg", "Pza"
+  precioUnitario   Float
+  subtotal         Float         // cantidad * precioUnitario
+  createdAt        DateTime      @default(now())
+
+  @@index([notaRemisionId])
+  @@index([productoId])
+  @@map("detalle_nota")
+}
+
+// ============================================================================
+// 5. TABLA: ArchivosAdjuntos (Respaldo Fotográfico y Comprobantes de Pago)
+// ============================================================================
+model ArchivosAdjuntos {
+  id                  String        @id @default(cuid())
+  notaRemisionId      String
+  notaRemision        NotasRemision @relation(fields: [notaRemisionId], references: [id], onDelete: Cascade)
+  tipoArchivo         String        // "EVIDENCIA_CARGA" | "EVIDENCIA_ENTREGA" | "FIRMA_RECIBIDO" | "COMPROBANTE_TRANSFERENCIA"
+  nombreOriginal      String
+  mimeType            String        // "image/jpeg", "image/png", "application/pdf"
+  tamanoBytes         Int           // Tamaño final almacenado (comprimido si es foto de evidencia)
+  tamanoOriginalBytes Int?          // Tamaño antes de compresión automática
+  urlArchivo          String        // Ruta en almacenamiento local (/uploads/...) o DataURL / S3
+  descripcion         String?       // Ej. "Camión volteo cargado con 6m² de grava"
+  referenciaBancaria  String?       // Clave de rastreo SPEI / folio de transferencia
+  montoReportado      Float?        // Monto reportado por el cliente en el portal /comprobantes
+  subidoPor           String        @default("OPERADOR_POS") // "OPERADOR_POS" | "CLIENTE_PORTAL"
+  validadoPorOperador Boolean       @default(false)
+  fechaSubida         DateTime      @default(now())
+
+  @@index([notaRemisionId])
+  @@index([tipoArchivo])
+  @@map("archivos_adjuntos")
+}
