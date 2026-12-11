@@ -38,6 +38,8 @@ import {
   ArrowDownToLine,
   ArrowUpFromLine,
   History,
+  Menu,
+  X,
 } from "lucide-react";
 import {
   AbonoItem,
@@ -244,6 +246,7 @@ export default function PuntoDeVentaPage() {
     DEFAULT_EMPRESA_CONFIG
   );
   const [modalConfigAbierto, setModalConfigAbierto] = useState(false);
+  const [menuLateralAbierto, setMenuLateralAbierto] = useState(false);
   const [zoomNotaPanel, setZoomNotaPanel] = useState<number>(ZOOM_DEFAULT);
 
   useEffect(() => {
@@ -951,6 +954,7 @@ export default function PuntoDeVentaPage() {
         inputBusquedaRef.current?.select();
       } else if (e.key === "F3") {
         e.preventDefault();
+        setMenuLateralAbierto(false);
         setModalConfigAbierto(false);
         setModalListaPreciosAbierto(false);
         setModalEnlaceMovilAbierto(false);
@@ -961,6 +965,7 @@ export default function PuntoDeVentaPage() {
         setModalClientesAbierto(true);
       } else if (e.key === "F4") {
         e.preventDefault();
+        setMenuLateralAbierto(false);
         setModalConfigAbierto(false);
         setModalListaPreciosAbierto(false);
         setModalEnlaceMovilAbierto(false);
@@ -1061,6 +1066,10 @@ export default function PuntoDeVentaPage() {
         }
         if (notaDetalleActiva) {
           setNotaDetalleActiva(null);
+          return;
+        }
+        if (menuLateralAbierto) {
+          setMenuLateralAbierto(false);
           return;
         }
 
@@ -2733,67 +2742,79 @@ export default function PuntoDeVentaPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8F9FA] text-slate-900 print:min-h-0 print:bg-white">
+    <div className="h-screen overflow-hidden flex flex-col bg-[#F8F9FA] text-slate-900 print:h-auto print:min-h-0 print:overflow-visible print:bg-white">
       {/* =================================================================== */}
-      {/* BARRA SUPERIOR DE OPERADOR (Alto Contraste + Atajos + Alertas)      */}
+      {/* BARRA SUPERIOR COMPACTA (Menú 3 líneas + Módulos + Configuración)   */}
       {/* =================================================================== */}
-      <header className="bg-slate-900 text-white border-b border-slate-800 px-5 py-3 sticky top-0 z-30 print:hidden">
-        <div className="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-4">
-          {/* Identidad del POS (Cimenta + Empresa Cliente Configurable) */}
-          <div className="flex items-center gap-3">
-            <img
-              src={APP_CONFIG.logoUrl || "/icon-192.svg"}
-              alt={APP_CONFIG.nombreSoftware}
-              className="w-10 h-10 rounded-xl shadow-xs shrink-0"
-            />
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-base font-black tracking-tight text-white">
-                  {APP_CONFIG.nombreSoftware}
-                </h1>
-                <span className="px-2 py-0.5 rounded bg-emerald-950/90 text-emerald-300 text-[10px] font-extrabold uppercase border border-emerald-700/70">
-                  POS v{APP_CONFIG.versionCorta}
-                </span>
-                <span className="hidden sm:inline-block text-xs font-bold text-slate-300 border-l border-slate-700 pl-2">
-                  {configEmpresa.nombreEmpresa}
-                </span>
-              </div>
-              <p className="text-xs text-slate-400">
-                {APP_CONFIG.esloganSoftware}
-              </p>
+      <header className="shrink-0 bg-slate-900 text-white border-b border-slate-800 px-3 py-1.5 z-30 print:hidden">
+        <div className="w-full flex flex-wrap items-center justify-between gap-2">
+          {/* Botón 3 líneas + Identidad compacta */}
+          <div className="flex items-center gap-2.5 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMenuLateralAbierto((prev) => !prev)}
+              className="relative inline-flex items-center justify-center p-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white transition shrink-0"
+              title="Abrir menú lateral de herramientas"
+              aria-label="Abrir menú lateral"
+              aria-expanded={menuLateralAbierto}
+            >
+              <Menu className="w-4 h-4" />
+              {tunelNgrokActivo && (
+                <span
+                  title="Enlace Móvil encendido"
+                  className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 border border-slate-900 shadow-[0_0_6px_rgba(52,211,153,0.95)]"
+                />
+              )}
+            </button>
+
+            <div className="flex items-center gap-2 min-w-0">
+              <img
+                src={APP_CONFIG.logoUrl || "/icon-192.svg"}
+                alt={APP_CONFIG.nombreSoftware}
+                className="w-7 h-7 rounded-lg shadow-xs shrink-0"
+              />
+              <h1 className="text-sm font-black tracking-tight text-white shrink-0">
+                {APP_CONFIG.nombreSoftware}
+              </h1>
+              <span className="px-1.5 py-0.5 rounded bg-emerald-950/90 text-emerald-300 text-[10px] font-extrabold uppercase border border-emerald-700/70 shrink-0">
+                v{APP_CONFIG.versionCorta}
+              </span>
+              <span className="hidden lg:inline-block text-[11px] font-bold text-slate-300 border-l border-slate-700 pl-2 truncate">
+                {configEmpresa.nombreEmpresa}
+              </span>
             </div>
           </div>
 
           {/* Pestañas de Módulos + Botón Engrane de Configuración General */}
-          <nav className="flex items-center gap-1.5 bg-slate-800 p-1 rounded-xl border border-slate-700">
+          <nav className="flex items-center gap-1 bg-slate-800 p-1 rounded-xl border border-slate-700 shrink-0">
             <button
               type="button"
               onClick={() => setVistaActiva("POS")}
               title="Ir a Punto de Venta (Atajo F6)"
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${
                 vistaActiva === "POS"
                   ? "bg-white text-slate-900 shadow-2xs"
                   : "text-slate-300 hover:text-white"
               }`}
             >
-              <ShoppingCart className="w-4 h-4 text-green-600" />
-              Punto de Venta
+              <ShoppingCart className="w-3.5 h-3.5 text-green-600" />
+              <span>Punto de Venta</span>
             </button>
 
             <button
               type="button"
               onClick={() => setVistaActiva("INVENTARIO")}
               title="Ir a Inventario (Atajo F7)"
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${
                 vistaActiva === "INVENTARIO"
                   ? "bg-white text-slate-900 shadow-2xs"
                   : "text-slate-300 hover:text-white"
               }`}
             >
-              <Package className="w-4 h-4 text-amber-500" />
-              Inventario
+              <Package className="w-3.5 h-3.5 text-amber-500" />
+              <span>Inventario</span>
               {productosEnAlertaStock.length > 0 && (
-                <span className="px-1.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-black">
+                <span className="px-1.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-black leading-none">
                   {productosEnAlertaStock.length}
                 </span>
               )}
@@ -2803,127 +2824,204 @@ export default function PuntoDeVentaPage() {
               type="button"
               onClick={() => setVistaActiva("CORTES")}
               title="Ir a Estado de Cuenta y Corte (Atajo F8)"
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${
                 vistaActiva === "CORTES"
                   ? "bg-white text-slate-900 shadow-2xs"
                   : "text-slate-300 hover:text-white"
               }`}
             >
-              <BarChart3 className="w-4 h-4 text-blue-500" />
-              Estado de Cuenta y Corte
+              <BarChart3 className="w-3.5 h-3.5 text-blue-500" />
+              <span>Estado de Cuenta y Corte</span>
             </button>
 
             {/* Botón Engrane de Configuración General a un lado de los menús principales */}
             <button
               type="button"
               onClick={() => setModalConfigAbierto(true)}
-              className="inline-flex items-center justify-center p-2 rounded-lg bg-slate-900 hover:bg-slate-700 text-amber-400 border border-slate-600 transition"
+              className="inline-flex items-center justify-center p-1.5 rounded-lg bg-slate-900 hover:bg-slate-700 text-amber-400 border border-slate-600 transition"
               title="Configuración General de la Empresa y Folios NR"
               aria-label="Configuración General de la Empresa y Folios NR"
             >
               <Settings className="w-4 h-4 text-amber-400" />
             </button>
           </nav>
-
-          {/* Acciones Rápidas: Clientes, Productos, Atajos, Portal Público y Finalizar Día */}
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setModalClientesAbierto(true)}
-              title="Crear nuevo cliente o ver directorio (Atajo F3)"
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white transition"
-            >
-              <UserPlus className="w-4 h-4 text-green-400" />
-              Clientes
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setProductoEditarActivo(null);
-                setModalProductoAbierto(true);
-              }}
-              title="Crear nuevo producto en inventario (Atajo F4)"
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white transition"
-            >
-              <PackagePlus className="w-4 h-4 text-blue-400" />
-              + Producto
-            </button>
-
-            <div
-              title="Atajos: F1 Catálogo • F2 Buscar • F3 Nuevo Cliente • F4 Nuevo Producto • F5 Cobrar • F6 POS • F7 Inventario • F8 Estado de Cuenta • Shift+Supr Deshacer"
-              className="hidden 2xl:flex items-center gap-2 bg-slate-800/90 border border-slate-700 px-3 py-1.5 rounded-lg text-xs text-slate-300"
-            >
-              <Keyboard className="w-4 h-4 text-slate-400" />
-              <span>
-                <kbd className="px-1.5 py-0.5 bg-blue-800 text-white rounded font-mono text-[11px] border border-blue-600">
-                  F1
-                </kbd>{" "}
-                Catálogo
-              </span>
-              <span>
-                <kbd className="px-1.5 py-0.5 bg-slate-950 text-white rounded font-mono text-[11px] border border-slate-600">
-                  F2
-                </kbd>{" "}
-                Buscar
-              </span>
-              <span>
-                <kbd className="px-1.5 py-0.5 bg-green-800 text-white rounded font-mono text-[11px] border border-green-600">
-                  F5
-                </kbd>{" "}
-                Cobrar
-              </span>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setModalEnlaceMovilAbierto(true)}
-              title={
-                tunelNgrokActivo
-                  ? "Portal móvil ENCENDIDO — Clic para ver QR o apagar túnel ngrok"
-                  : "Portal móvil APAGADO (ahorrando 1 GB/mes) — Clic para encender o ver QR"
-              }
-              className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 hover:text-white transition"
-            >
-              <Smartphone className="w-4 h-4 text-sky-400" />
-              <span>Enlace Móvil</span>
-              <span
-                className={`w-2.5 h-2.5 rounded-full transition ${
-                  tunelNgrokActivo
-                    ? "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.95)] animate-pulse"
-                    : "bg-slate-500"
-                }`}
-              />
-            </button>
-
-            <Link
-              href="/comprobantes"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition shadow-2xs"
-              title="Abrir vista del Portal de Comprobantes (/comprobantes)"
-            >
-              <QrCode className="w-4 h-4" />
-              Portal
-            </Link>
-
-            <button
-              type="button"
-              onClick={() => setModalFinalizarDiaAbierto(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-600/70 text-emerald-200 hover:text-white text-xs font-black transition shadow-2xs"
-              title="Revisar sistema, guardar base de datos, apagar servidor y cerrar jornada"
-            >
-              <Moon className="w-4 h-4 text-emerald-400" />
-              Finalizar el día
-            </button>
-          </div>
         </div>
       </header>
+
+      {/* =================================================================== */}
+      {/* MENÚ LATERAL DESPLEGABLE (Clientes, Producto, Enlace, Portal, Día)  */}
+      {/* =================================================================== */}
+      {menuLateralAbierto && (
+        <div className="fixed inset-0 z-50 flex print:hidden">
+          <div
+            className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs"
+            onClick={() => setMenuLateralAbierto(false)}
+            aria-hidden="true"
+          />
+          <aside
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menú lateral de herramientas"
+            className="relative z-10 w-72 max-w-[85vw] h-full bg-slate-900 text-white border-r border-slate-700 shadow-2xl flex flex-col overflow-hidden"
+          >
+            <div className="px-4 py-3.5 border-b border-slate-800 flex items-center justify-between gap-2 bg-slate-950/60">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <img
+                  src={APP_CONFIG.logoUrl || "/icon-192.svg"}
+                  alt={APP_CONFIG.nombreSoftware}
+                  className="w-8 h-8 rounded-lg shrink-0"
+                />
+                <div className="min-w-0">
+                  <p className="text-xs font-black tracking-wide text-white truncate">
+                    {APP_CONFIG.nombreSoftware}
+                  </p>
+                  <p className="text-[10px] font-semibold text-slate-400 truncate">
+                    Menú de Herramientas
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMenuLateralAbierto(false)}
+                className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition"
+                title="Cerrar menú (Esc)"
+                aria-label="Cerrar menú lateral"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-3 space-y-2">
+              <p className="px-2 pt-1 text-[10px] font-extrabold uppercase tracking-widest text-slate-400">
+                Operaciones y Accesos
+              </p>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuLateralAbierto(false);
+                  setModalClientesAbierto(true);
+                }}
+                title="Crear nuevo cliente o ver directorio (Atajo F3)"
+                className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white transition text-left"
+              >
+                <span className="flex items-center gap-2.5">
+                  <UserPlus className="w-4 h-4 text-green-400 shrink-0" />
+                  <span>Clientes</span>
+                </span>
+                <kbd className="px-1.5 py-0.5 rounded bg-slate-950 border border-slate-700 text-[10px] font-mono text-slate-300">
+                  F3
+                </kbd>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuLateralAbierto(false);
+                  setProductoEditarActivo(null);
+                  setModalProductoAbierto(true);
+                }}
+                title="Crear nuevo producto en inventario (Atajo F4)"
+                className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white transition text-left"
+              >
+                <span className="flex items-center gap-2.5">
+                  <PackagePlus className="w-4 h-4 text-blue-400 shrink-0" />
+                  <span>Producto</span>
+                </span>
+                <kbd className="px-1.5 py-0.5 rounded bg-slate-950 border border-slate-700 text-[10px] font-mono text-slate-300">
+                  F4
+                </kbd>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuLateralAbierto(false);
+                  setModalEnlaceMovilAbierto(true);
+                }}
+                title={
+                  tunelNgrokActivo
+                    ? "Portal móvil ENCENDIDO — Clic para ver QR o apagar túnel ngrok"
+                    : "Portal móvil APAGADO (ahorrando 1 GB/mes) — Clic para encender o ver QR"
+                }
+                className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-100 transition text-left"
+              >
+                <span className="flex items-center gap-2.5">
+                  <Smartphone className="w-4 h-4 text-sky-400 shrink-0" />
+                  <span>Enlace Móvil</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold text-slate-300">
+                  <span>{tunelNgrokActivo ? "ON" : "OFF"}</span>
+                  <span
+                    className={`w-2.5 h-2.5 rounded-full transition ${
+                      tunelNgrokActivo
+                        ? "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.95)] animate-pulse"
+                        : "bg-slate-500"
+                    }`}
+                  />
+                </span>
+              </button>
+
+              <Link
+                href="/comprobantes"
+                onClick={() => setMenuLateralAbierto(false)}
+                title="Abrir vista del Portal de Comprobantes (/comprobantes)"
+                className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition shadow-2xs"
+              >
+                <span className="flex items-center gap-2.5">
+                  <QrCode className="w-4 h-4 shrink-0" />
+                  <span>Portal</span>
+                </span>
+                <span className="text-[10px] font-extrabold opacity-80">
+                  Comprobantes →
+                </span>
+              </Link>
+
+              <div className="pt-2 border-t border-slate-800">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuLateralAbierto(false);
+                    setModalFinalizarDiaAbierto(true);
+                  }}
+                  title="Revisar sistema, guardar base de datos, apagar servidor y cerrar jornada"
+                  className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-600/70 text-emerald-200 hover:text-white text-xs font-black transition shadow-2xs text-left"
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Moon className="w-4 h-4 text-emerald-400 shrink-0" />
+                    <span>Finalizar el día</span>
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <div className="p-3 border-t border-slate-800 bg-slate-950/50 space-y-2">
+              <div className="flex items-center gap-1.5 text-[10px] font-bold text-slate-400">
+                <Keyboard className="w-3.5 h-3.5 shrink-0" />
+                <span>Atajos rápidos</span>
+              </div>
+              <div className="grid grid-cols-3 gap-1.5 text-[10px] text-slate-300">
+                <span className="px-2 py-1 rounded bg-slate-800 border border-slate-700 text-center">
+                  <strong className="text-blue-300">F1</strong> Catálogo
+                </span>
+                <span className="px-2 py-1 rounded bg-slate-800 border border-slate-700 text-center">
+                  <strong className="text-slate-200">F2</strong> Buscar
+                </span>
+                <span className="px-2 py-1 rounded bg-slate-800 border border-slate-700 text-center">
+                  <strong className="text-emerald-300">F5</strong> Cobrar
+                </span>
+              </div>
+            </div>
+          </aside>
+        </div>
+      )}
 
       {/* =================================================================== */}
       {/* BANNERS DE ALERTA SEMÁNTICA (Pagos en Revisión Ámbar / Confirmación) */}
       {/* =================================================================== */}
       {notasEnRevision.length > 0 && (
-        <div className="bg-amber-100 border-b-2 border-amber-500 px-5 py-2.5 print:hidden">
-          <div className="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
+        <div className="shrink-0 bg-amber-100 border-b-2 border-amber-500 px-3 py-2 print:hidden">
+          <div className="w-full flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 text-amber-950 text-xs font-bold">
               <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-500 text-slate-950 font-black">
                 {notasEnRevision.length}
@@ -2963,7 +3061,7 @@ export default function PuntoDeVentaPage() {
 
       {mensajeOperacion && (
         <div
-          className={`px-5 py-2.5 border-b text-xs font-bold print:hidden ${
+          className={`shrink-0 px-3 py-2 border-b text-xs font-bold print:hidden ${
             mensajeOperacion.tipo === "VERDE"
               ? "bg-green-700 text-white border-green-800"
               : mensajeOperacion.tipo === "AMBAR"
@@ -2971,7 +3069,7 @@ export default function PuntoDeVentaPage() {
               : "bg-blue-700 text-white border-blue-800"
           }`}
         >
-          <div className="max-w-[1600px] mx-auto flex items-center justify-between">
+          <div className="w-full flex items-center justify-between">
             <span>{mensajeOperacion.texto}</span>
             <button
               type="button"
@@ -2985,17 +3083,23 @@ export default function PuntoDeVentaPage() {
       )}
 
       {/* =================================================================== */}
-      {/* CONTENIDO PRINCIPAL POR MÓDULO                                      */}
+      {/* CONTENIDO PRINCIPAL POR MÓDULO (Scroll contenido entre header/pie) */}
       {/* =================================================================== */}
-      <main className="flex-1 max-w-[1600px] w-full mx-auto p-4 lg:p-5 print:hidden">
+      <main
+        className={`flex-1 min-h-0 w-full px-2.5 sm:px-3 py-2 ${
+          vistaActiva === "POS"
+            ? "overflow-y-auto lg:overflow-hidden flex flex-col"
+            : "overflow-y-auto"
+        } print:overflow-visible print:hidden`}
+      >
         {vistaActiva === "POS" && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:flex-1 lg:min-h-0 lg:h-full items-start lg:items-stretch">
             {/* =============================================================== */}
             {/* IZQUIERDA (7 cols): BUSCADOR RÁPIDO Y CATÁLOGO DE MATERIALES    */}
             {/* =============================================================== */}
-            <section className="lg:col-span-7 space-y-4">
+            <section className="lg:col-span-7 flex flex-col gap-3 lg:h-full lg:min-h-0">
               {/* Buscador Rápido (F2) + Filtro de Categorías */}
-              <div className="bg-white border border-slate-300 rounded-xl p-4 shadow-2xs space-y-3">
+              <div className="shrink-0 bg-white border border-slate-300 rounded-xl p-4 shadow-2xs space-y-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <div className="relative flex-1 min-w-[200px]">
                     <Search className="w-5 h-5 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -3145,9 +3249,10 @@ export default function PuntoDeVentaPage() {
                 </div>
               </div>
 
-              {/* Cuadrícula de Materiales (Se muestra al desplegar catálogo o al anotar algo en la Nota de Remisión) */}
+              {/* Cuadrícula de Materiales (Limitada hasta el pie de página para mantener simetría) */}
               {catalogoDesplegado && (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="lg:flex-1 lg:min-h-0 lg:overflow-y-auto lg:pr-1">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pb-1">
                   {productosFiltrados.map((prod) => {
                     const enAlerta = prod.stockActual <= prod.stockMinimo;
                     const itemEnCarrito = carrito.find(
@@ -3512,11 +3617,14 @@ export default function PuntoDeVentaPage() {
                       </div>
                     );
                   })}
+                  </div>
                 </div>
               )}
 
-              {/* Tira inferior de Notas Recientes (Con Visor Directo de Imágenes de Respaldo) */}
-              <div className="bg-white border border-slate-300 rounded-xl p-4 shadow-2xs">
+              {/* Tira inferior de Notas Recientes (Se oculta automáticamente al desplegar el catálogo) */}
+              {!catalogoDesplegado && (
+                <div className="lg:flex-1 lg:min-h-0 lg:overflow-y-auto">
+                <div className="bg-white border border-slate-300 rounded-xl p-4 shadow-2xs">
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
                     <FileText className="w-4 h-4 text-blue-700" />
@@ -3613,12 +3721,14 @@ export default function PuntoDeVentaPage() {
                   ))}
                 </div>
               </div>
+              </div>
+              )}
             </section>
 
             {/* =============================================================== */}
             {/* DERECHA (5 cols): CARRITO / RESUMEN DE NOTA O COTIZACIÓN ACTUAL */}
             {/* =============================================================== */}
-            <aside className="lg:col-span-5 sticky top-20">
+            <aside className="lg:col-span-5 lg:h-full lg:min-h-0 lg:overflow-y-auto">
               <div
                 style={
                   zoomNotaPanel !== 1 ? { zoom: zoomNotaPanel } : undefined
@@ -3629,102 +3739,96 @@ export default function PuntoDeVentaPage() {
               >
               {/* Cabecera del Documento Actual con Folio NR- o COT- Editable */}
               <div
-                className={`px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 ${
+                className={`px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 ${
                   modoCotizacion
                     ? "bg-amber-950 text-white"
                     : "bg-slate-900 text-white"
                 }`}
               >
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span
-                      className={`text-[10px] font-extrabold uppercase tracking-widest block ${
-                        modoCotizacion ? "text-amber-300" : "text-green-400"
-                      }`}
-                    >
-                      {modoCotizacion
-                        ? "COTIZACIÓN EN CURSO (NO CONFIRMA ENTREGA)"
-                        : "NOTA DE REMISIÓN EN CURSO"}
+                <div className="flex flex-wrap items-center gap-2 min-w-0">
+                  <span
+                    className={`text-[10px] font-extrabold uppercase tracking-wider shrink-0 ${
+                      modoCotizacion ? "text-amber-300" : "text-green-400"
+                    }`}
+                  >
+                    {modoCotizacion ? "COTIZACIÓN" : "NOTA DE REMISIÓN"}
+                  </span>
+
+                  <div
+                    className="inline-flex items-center rounded-lg overflow-hidden border border-slate-600 bg-slate-800 focus-within:border-amber-400"
+                    title={`El prefijo ${prefijoFolioActual} es fijo. Puedes editar el número si es necesario.`}
+                  >
+                    <span className="px-2 py-0.5 bg-slate-950 text-amber-400 font-mono text-xs font-black select-none border-r border-slate-700">
+                      {prefijoFolioActual}
                     </span>
-                    {modoCotizacion && (
+                    <input
+                      type="text"
+                      value={numeroFolioActual}
+                      onChange={(e) => {
+                        const limpio = e.target.value.replace(
+                          /[^a-zA-Z0-9_-]/g,
+                          ""
+                        );
+                        setNumeroFolioManual(limpio);
+                      }}
+                      className="w-16 px-2 py-0.5 bg-slate-800 text-white font-mono text-xs font-black focus:outline-none focus:bg-slate-950"
+                      placeholder={numeroFolioBaseActivo}
+                    />
+                  </div>
+
+                  {numeroFolioManual.trim() !== "" &&
+                    numeroFolioManual.trim() !== numeroFolioBaseActivo && (
                       <button
                         type="button"
-                        onClick={() => {
-                          setModoCotizacion(false);
-                          setNumeroFolioManual("");
-                        }}
-                        className="px-2 py-0.5 rounded bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/50 text-amber-200 text-[10px] font-bold transition"
+                        onClick={() => setNumeroFolioManual("")}
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[10px] font-bold hover:bg-amber-500/30 transition"
+                        title={`Volver al consecutivo automático (${prefijoFolioActual}${numeroFolioBaseActivo})`}
                       >
-                        Volver a Remisión
+                        <RotateCcw className="w-3 h-3" />
+                        Auto
                       </button>
                     )}
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2 mt-1">
-                    <span className="text-xs font-bold text-slate-300">
-                      Folio:
-                    </span>
-                    <div
-                      className="inline-flex items-center rounded-lg overflow-hidden border border-slate-600 bg-slate-800 focus-within:border-amber-400"
-                      title={`El prefijo ${prefijoFolioActual} es fijo. Puedes editar el número si es necesario.`}
+
+                  {modoCotizacion && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setModoCotizacion(false);
+                        setNumeroFolioManual("");
+                      }}
+                      className="px-2 py-0.5 rounded bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/50 text-amber-200 text-[10px] font-bold transition"
                     >
-                      <span className="px-2.5 py-1 bg-slate-950 text-amber-400 font-mono text-xs font-black select-none border-r border-slate-700">
-                        {prefijoFolioActual}
-                      </span>
-                      <input
-                        type="text"
-                        value={numeroFolioActual}
-                        onChange={(e) => {
-                          const limpio = e.target.value.replace(
-                            /[^a-zA-Z0-9_-]/g,
-                            ""
-                          );
-                          setNumeroFolioManual(limpio);
-                        }}
-                        className="w-20 px-2 py-1 bg-slate-800 text-white font-mono text-xs font-black focus:outline-none focus:bg-slate-950"
-                        placeholder={numeroFolioBaseActivo}
-                      />
-                    </div>
-                    {numeroFolioManual.trim() !== "" &&
-                      numeroFolioManual.trim() !== numeroFolioBaseActivo && (
-                        <button
-                          type="button"
-                          onClick={() => setNumeroFolioManual("")}
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[10px] font-bold hover:bg-amber-500/30 transition"
-                          title={`Volver al consecutivo automático (${prefijoFolioActual}${numeroFolioBaseActivo})`}
-                        >
-                          <RotateCcw className="w-3 h-3" />
-                          Auto ({prefijoFolioActual}
-                          {numeroFolioBaseActivo})
-                        </button>
-                      )}
-                  </div>
+                      Volver a Remisión
+                    </button>
+                  )}
                 </div>
+
                 {(carrito.length > 0 || modoCotizacion) && (
                   <button
                     type="button"
                     onClick={handleCancelarNotaActual}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-red-900/80 text-slate-200 text-xs font-bold transition"
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-800 hover:bg-red-900/80 text-slate-200 text-[11px] font-bold transition shrink-0"
                     title="Cancelar y vaciar documento (Esc)"
                   >
                     <XCircle className="w-3.5 h-3.5" />
-                    Cancelar (Esc)
+                    Cancelar
                   </button>
                 )}
               </div>
 
-              <div className="p-4 space-y-4">
+              <div className="p-2.5 space-y-2">
                 {/* 1. Selección de Cliente / Prospecto y Dirección / Vigencia */}
                 <div
-                  className={`border rounded-xl p-3.5 space-y-2.5 ${
+                  className={`border rounded-xl p-2.5 space-y-2 ${
                     modoCotizacion
                       ? "bg-amber-50/60 border-amber-300"
                       : "bg-[#F8F9FA] border-slate-300"
                   }`}
                 >
                   <div className="relative">
-                    <div className="flex items-center justify-between mb-1.5">
-                      <label className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase text-slate-700">
-                        <User className="w-3.5 h-3.5 text-slate-600" />
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="flex items-center gap-1 text-[10px] font-extrabold uppercase text-slate-700">
+                        <User className="w-3 h-3 text-slate-600" />
                         {modoCotizacion
                           ? "Cliente / Prospecto (Opcional)"
                           : "Cliente / Constructora"}
@@ -3732,30 +3836,30 @@ export default function PuntoDeVentaPage() {
                       <button
                         type="button"
                         onClick={() => setModalClientesAbierto(true)}
-                        className="inline-flex items-center gap-1 text-[11px] font-extrabold text-green-700 hover:underline"
+                        className="inline-flex items-center gap-1 text-[10px] font-extrabold text-green-700 hover:underline"
                       >
-                        <UserPlus className="w-3.5 h-3.5" />
-                        + Agregar / Gestionar Clientes
+                        <UserPlus className="w-3 h-3" />
+                        + Clientes
                       </button>
                     </div>
 
                     {modoCotizacion && (
-                      <div className="mb-2">
+                      <div className="mb-1.5">
                         <input
                           type="text"
                           value={nombreClienteCotizacion}
                           onChange={(e) =>
                             setNombreClienteCotizacion(e.target.value)
                           }
-                          placeholder="Nombre del cliente / prospecto (Opcional — puede dejarse vacío)"
-                          className="w-full px-3 py-2 rounded-lg border-2 border-amber-300 bg-white text-xs font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-amber-600"
+                          placeholder="Nombre del cliente / prospecto (Opcional)"
+                          className="w-full px-2.5 py-1.5 rounded-lg border-2 border-amber-300 bg-white text-xs font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-amber-600"
                         />
                       </div>
                     )}
 
                     {/* Barra de Búsqueda Rápida de Cliente */}
-                    <div className="relative mb-2">
-                      <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <div className="relative mb-1.5">
+                      <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
                       <input
                         type="text"
                         value={busquedaClienteNota}
@@ -3779,8 +3883,8 @@ export default function PuntoDeVentaPage() {
                             setBusquedaClienteNota("");
                           }
                         }}
-                        placeholder="Buscar cliente por nombre, código (CLI-001), teléfono, RFC u obra..."
-                        className="w-full pl-9 pr-16 py-2 rounded-lg border-2 border-slate-300 bg-white text-xs font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-700"
+                        placeholder="Buscar cliente (nombre, CLI-001, tel, RFC u obra)..."
+                        className="w-full pl-8 pr-14 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-700"
                       />
                       {busquedaClienteNota && (
                         <button
@@ -3857,14 +3961,14 @@ export default function PuntoDeVentaPage() {
                       )}
 
                     {/* Selector del Cliente Activo + Botones Mostrador y Cotizar debajo */}
-                    <div className="space-y-2">
+                    <div className="space-y-1.5">
                       <select
                         value={clienteIdSeleccionado}
                         onChange={(e) => {
                           handleSeleccionarCliente(e.target.value);
                           setNombreClienteCotizacion("");
                         }}
-                        className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-900 focus:outline-none focus:border-blue-700"
+                        className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-900 focus:outline-none focus:border-blue-700"
                       >
                         <option value="">
                           -- Seleccionar cliente (o usar Mostrador) --
@@ -3876,7 +3980,7 @@ export default function PuntoDeVentaPage() {
                         ))}
                       </select>
 
-                      <div className="grid grid-cols-2 gap-2">
+                      <div className="grid grid-cols-2 gap-1.5">
                         <button
                           type="button"
                           onClick={() => {
@@ -3884,7 +3988,7 @@ export default function PuntoDeVentaPage() {
                             setBusquedaClienteNota("");
                             setNombreClienteCotizacion("");
                           }}
-                          className={`w-full px-3 py-2 rounded-lg border text-[11px] font-bold transition ${
+                          className={`w-full px-2.5 py-1.5 rounded-lg border text-[11px] font-bold transition ${
                             clienteIdSeleccionado === "cli-mostrador"
                               ? "bg-slate-900 text-white border-slate-900"
                               : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100"
@@ -3917,7 +4021,7 @@ export default function PuntoDeVentaPage() {
                               );
                             }
                           }}
-                          className={`w-full px-3 py-2 rounded-lg border text-[11px] font-extrabold transition flex items-center justify-center gap-1 ${
+                          className={`w-full px-2.5 py-1.5 rounded-lg border text-[11px] font-extrabold transition flex items-center justify-center gap-1 ${
                             modoCotizacion
                               ? "bg-amber-500 text-slate-950 border-amber-600 shadow-xs"
                               : "bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100"
@@ -3999,8 +4103,8 @@ export default function PuntoDeVentaPage() {
                   </div>
 
                   <div>
-                    <label className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase text-slate-700 mb-1">
-                      <MapPin className="w-3.5 h-3.5 text-blue-700" />
+                    <label className="flex items-center gap-1 text-[10px] font-extrabold uppercase text-slate-700 mb-0.5">
+                      <MapPin className="w-3 h-3 text-blue-700" />
                       {modoCotizacion
                         ? "Dirección de Entrega en Obra (Opcional)"
                         : "Dirección de Entrega en Obra"}
@@ -4021,15 +4125,15 @@ export default function PuntoDeVentaPage() {
                           ? "Opcional en cotización (puede dejarse en blanco)"
                           : "Calle, Número, Lote/Manzana, Colonia o 'Entrega en Patio'"
                       }
-                      className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-900 focus:outline-none focus:border-blue-700"
+                      className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-900 focus:outline-none focus:border-blue-700"
                     />
                   </div>
 
                   {modoCotizacion ? (
-                    <div className="bg-white border-2 border-amber-400 rounded-lg p-2.5 space-y-1.5">
+                    <div className="bg-white border-2 border-amber-400 rounded-lg p-2 space-y-1">
                       <div className="flex items-center justify-between gap-2">
-                        <label className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase text-amber-950">
-                          <Calendar className="w-3.5 h-3.5 text-amber-700" />
+                        <label className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase text-amber-950">
+                          <Calendar className="w-3 h-3 text-amber-700" />
                           Fecha de Expiración (Obligatoria) *
                         </label>
                         {!fechaExpiracionCotizacion && (
@@ -4047,17 +4151,17 @@ export default function PuntoDeVentaPage() {
                         onChange={(e) =>
                           setFechaExpiracionCotizacion(e.target.value)
                         }
-                        className="w-full px-3 py-2 rounded-lg border border-amber-300 bg-amber-50/40 text-xs font-bold text-slate-900 focus:outline-none focus:border-amber-600"
+                        className="w-full px-2.5 py-1.5 rounded-lg border border-amber-300 bg-amber-50/40 text-xs font-bold text-slate-900 focus:outline-none focus:border-amber-600"
                       />
-                      <p className="text-[11px] font-semibold text-amber-900">
+                      <p className="text-[10px] font-semibold text-amber-900">
                         Aviso: Esta cotización no asegura ni garantiza la entrega
                         ni apartado del material.
                       </p>
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                       <div>
-                        <label className="flex items-center gap-1 text-[10px] font-extrabold uppercase text-slate-600 mb-1">
+                        <label className="flex items-center gap-1 text-[10px] font-extrabold uppercase text-slate-600 mb-0.5">
                           <Truck className="w-3 h-3 text-blue-700" />
                           Estatus de Entrega
                         </label>
@@ -4069,7 +4173,7 @@ export default function PuntoDeVentaPage() {
                             );
                             setCatalogoDesplegado(true);
                           }}
-                          className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-900"
+                          className="w-full px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-900"
                         >
                           <option value="EN_PATIO">En Patio (Por Cargar)</option>
                           <option value="EN_RUTA">En Ruta a Obra</option>
@@ -4078,7 +4182,7 @@ export default function PuntoDeVentaPage() {
                       </div>
 
                       <div>
-                        <label className="block text-[10px] font-extrabold uppercase text-slate-600 mb-1">
+                        <label className="block text-[10px] font-extrabold uppercase text-slate-600 mb-0.5">
                           Estatus de Pago
                         </label>
                         <select
@@ -4087,7 +4191,7 @@ export default function PuntoDeVentaPage() {
                             setEstatusPagoActual(e.target.value as EstatusPago);
                             setCatalogoDesplegado(true);
                           }}
-                          className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-bold ${
+                          className={`w-full px-2 py-1 rounded-lg border text-xs font-bold ${
                             estatusPagoActual === "PAGADO"
                               ? "bg-green-50 border-green-600 text-green-900"
                               : estatusPagoActual === "EN_REVISION"
@@ -4110,8 +4214,8 @@ export default function PuntoDeVentaPage() {
 
                 {/* 2. Partidas de la Nota Actual (Cantidades Decimales / Fraccionadas en m²) */}
                 <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-extrabold uppercase text-slate-700">
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-[11px] font-extrabold uppercase text-slate-700">
                       Materiales en la Nota ({carrito.length})
                     </span>
                     {!catalogoDesplegado ? (
@@ -4120,46 +4224,41 @@ export default function PuntoDeVentaPage() {
                         onClick={() => setCatalogoDesplegado(true)}
                         className="inline-flex items-center gap-1 text-[11px] font-extrabold text-blue-700 hover:underline"
                       >
-                        <LayoutGrid className="w-3.5 h-3.5" />
+                        <LayoutGrid className="w-3 h-3" />
                         Desplegar Catálogo
                       </button>
                     ) : (
-                      <span className="text-[11px] text-slate-500">
-                        Soporta decimales (ej. 0.5 m², 1.5 Ton)
+                      <span className="text-[10px] text-slate-500">
+                        Decimales permitidos (ej. 0.5 m²)
                       </span>
                     )}
                   </div>
 
                   {carrito.length === 0 ? (
-                    <div className="border-2 border-dashed border-slate-300 rounded-xl p-6 text-center bg-[#F8F9FA] space-y-2.5">
-                      <ShoppingCart className="w-8 h-8 text-slate-400 mx-auto" />
-                      <div>
-                        <p className="text-xs font-bold text-slate-700">
-                          La nota de remisión está vacía
-                        </p>
-                        <p className="text-[11px] text-slate-500 mt-0.5">
-                          Anote cliente/obra arriba, presione{" "}
-                          <strong>F2</strong> o despliegue el catálogo para
-                          agregar materiales.
+                    <div className="border-2 border-dashed border-slate-300 rounded-xl px-3 py-2.5 bg-[#F8F9FA] flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <ShoppingCart className="w-4 h-4 text-slate-400 shrink-0" />
+                        <p className="text-[11px] font-semibold text-slate-600">
+                          Nota vacía — busca con <strong>F2</strong> o despliega el catálogo
                         </p>
                       </div>
                       {!catalogoDesplegado && (
                         <button
                           type="button"
                           onClick={() => setCatalogoDesplegado(true)}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-extrabold transition shadow-2xs"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-[11px] font-extrabold transition shadow-2xs shrink-0"
                         >
-                          <LayoutGrid className="w-3.5 h-3.5" />
-                          Desplegar Catálogo de Materiales
+                          <LayoutGrid className="w-3 h-3" />
+                          Catálogo
                         </button>
                       )}
                     </div>
                   ) : (
-                    <div className="divide-y divide-slate-200 border border-slate-300 rounded-xl max-h-[300px] overflow-y-auto bg-white">
+                    <div className="divide-y divide-slate-200 border border-slate-300 rounded-xl max-h-[155px] overflow-y-auto bg-white">
                       {carrito.map((item) => (
                         <div
                           key={item.id}
-                          className="p-3 flex items-center justify-between gap-2 hover:bg-slate-50"
+                          className="p-2 flex items-center justify-between gap-2 hover:bg-slate-50"
                         >
                           <div className="min-w-0 flex-1">
                             <p className="text-xs font-extrabold text-slate-900 truncate flex items-center gap-1.5">
@@ -4268,11 +4367,11 @@ export default function PuntoDeVentaPage() {
                 </div>
 
                 {/* 3. Método de Pago y Total de Alto Contraste */}
-                <div className="bg-[#F8F9FA] border border-slate-300 rounded-xl p-3.5 space-y-3">
+                <div className="bg-[#F8F9FA] border border-slate-300 rounded-xl p-2.5 space-y-2">
                   {!modoCotizacion && (
                     <>
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-bold text-slate-700">
+                        <span className="text-[11px] font-bold text-slate-700">
                           Método de Pago:
                         </span>
                         <div className="flex items-center gap-1">
@@ -4294,7 +4393,7 @@ export default function PuntoDeVentaPage() {
                                   setEstatusPagoActual("PAGADO");
                                 }
                               }}
-                              className={`px-2.5 py-1 rounded-md text-[11px] font-bold border transition ${
+                              className={`px-2 py-1 rounded-md text-[10px] font-bold border transition ${
                                 metodoPagoActual === m
                                   ? "bg-slate-900 text-white border-slate-900"
                                   : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100"
@@ -4310,10 +4409,10 @@ export default function PuntoDeVentaPage() {
                         (configEmpresa.bancoNombre ||
                           configEmpresa.bancoClabe ||
                           configEmpresa.bancoCuenta) && (
-                          <div className="bg-white border border-blue-200 rounded-lg px-3 py-2 flex items-start justify-between gap-2 text-[11px]">
+                          <div className="bg-white border border-blue-200 rounded-lg px-2.5 py-1.5 flex items-start justify-between gap-2 text-[10px]">
                             <div className="min-w-0">
                               <p className="font-extrabold text-slate-800 flex items-center gap-1">
-                                <Landmark className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                                <Landmark className="w-3 h-3 text-emerald-700 shrink-0" />
                                 <span>
                                   {configEmpresa.bancoNombre}
                                   {configEmpresa.bancoTitular
@@ -4347,33 +4446,33 @@ export default function PuntoDeVentaPage() {
                   )}
 
                   <div
-                    className={`flex items-baseline justify-between ${
-                      modoCotizacion ? "" : "border-t border-slate-300 pt-2.5"
+                    className={`flex items-center justify-between gap-2 ${
+                      modoCotizacion ? "" : "border-t border-slate-300 pt-1.5"
                     }`}
                   >
                     <div>
-                      <span className="text-xs font-extrabold uppercase text-slate-600 block">
+                      <span className="text-[11px] font-extrabold uppercase text-slate-600 block">
                         {modoCotizacion ? "TOTAL COTIZADO" : "TOTAL A COBRAR"}
                       </span>
-                      <span className="text-[11px] text-slate-500">
+                      <span className="text-[10px] text-slate-500">
                         {modoCotizacion
-                          ? "No descuenta stock ni garantiza entrega del material"
+                          ? "No descuenta stock ni garantiza entrega"
                           : "Descuenta stock automáticamente al confirmar"}
                       </span>
                     </div>
-                    <span className="text-3xl font-black text-slate-900 tracking-tight">
+                    <span className="text-2xl font-black text-slate-900 tracking-tight">
                       {formatearMoneda(totalNotaActual)}
                     </span>
                   </div>
                 </div>
 
                 {/* 4. Botones de Acción Semánticos */}
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   <button
                     type="button"
                     disabled={carrito.length === 0}
                     onClick={handleEmitirNotaRemision}
-                    className={`w-full py-3.5 px-4 rounded-xl disabled:bg-slate-300 font-black text-sm shadow-md transition flex items-center justify-center gap-2 ${
+                    className={`w-full py-2.5 px-4 rounded-xl disabled:bg-slate-300 font-black text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-2 ${
                       modoCotizacion
                         ? "bg-amber-500 hover:bg-amber-600 text-slate-950"
                         : "bg-green-700 hover:bg-green-800 text-white"
@@ -4381,25 +4480,25 @@ export default function PuntoDeVentaPage() {
                   >
                     {modoCotizacion ? (
                       <>
-                        <FileText className="w-5 h-5" />
+                        <FileText className="w-4 h-4" />
                         <span>GENERAR COTIZACIÓN (F5)</span>
                       </>
                     ) : (
                       <>
-                        <CheckCircle2 className="w-5 h-5" />
+                        <CheckCircle2 className="w-4 h-4" />
                         <span>COBRAR Y EMITIR NOTA DE REMISIÓN (F5)</span>
                       </>
                     )}
                   </button>
 
                   {notasConfirmadas.length > 0 && (
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-2 gap-1.5">
                       <button
                         type="button"
                         onClick={() => setNotaDetalleActiva(notasConfirmadas[0])}
-                        className="py-2.5 px-3 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs transition flex items-center justify-center gap-1.5"
+                        className="py-1.5 px-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-[11px] transition flex items-center justify-center gap-1"
                       >
-                        <QrCode className="w-4 h-4" />
+                        <QrCode className="w-3.5 h-3.5" />
                         Última Nota / QR ({notasConfirmadas[0].folio})
                       </button>
 
@@ -4408,9 +4507,9 @@ export default function PuntoDeVentaPage() {
                         onClick={() =>
                           setNotaEvidenciaActiva(notasConfirmadas[0])
                         }
-                        className="py-2.5 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-300 text-blue-900 font-bold text-xs transition flex items-center justify-center gap-1.5"
+                        className="py-1.5 px-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-300 text-blue-900 font-bold text-[11px] transition flex items-center justify-center gap-1"
                       >
-                        <Camera className="w-4 h-4 text-blue-700" />
+                        <Camera className="w-3.5 h-3.5 text-blue-700" />
                         Subir / Ver Evidencias
                       </button>
                     </div>
@@ -5000,9 +5099,9 @@ export default function PuntoDeVentaPage() {
         )}
       </main>
 
-      {/* Pie de página discreto con identidad del software */}
-      <footer className="border-t border-slate-200 bg-white/80 px-5 py-2.5 text-[11px] text-slate-500 print:hidden">
-        <div className="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
+      {/* Pie de página fijo al borde inferior con identidad del software */}
+      <footer className="shrink-0 border-t border-slate-200 bg-white/90 px-3 py-1.5 text-[11px] text-slate-500 z-20 print:hidden">
+        <div className="w-full flex flex-wrap items-center justify-between gap-2">
           <span className="font-semibold text-slate-600">
             {configEmpresa.nombreEmpresa} • {configEmpresa.direccion} • Tel:{" "}
             {configEmpresa.telefono}
