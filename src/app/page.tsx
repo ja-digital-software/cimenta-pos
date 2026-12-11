@@ -81,6 +81,14 @@ import {
   STORAGE_KEYS,
 } from "@/lib/mock-data";
 import { formatearMoneda } from "@/lib/storage";
+import {
+  normalizarFactorZoom,
+  obtenerZoomNotaLocal,
+  ZOOM_DEFAULT,
+  ZOOM_NOTA_BROADCAST_CHANNEL,
+  ZOOM_NOTA_CHANGE_EVENT,
+  ZOOM_NOTA_STORAGE_KEY,
+} from "@/lib/zoom";
 import { TicketNotaModal } from "@/components/TicketNotaModal";
 import { EvidenciaFotograficaModal } from "@/components/EvidenciaFotograficaModal";
 import { CorteCajaPanel } from "@/components/CorteCajaPanel";
@@ -205,7 +213,6 @@ export default function PuntoDeVentaPage() {
   const [categoriaActiva, setCategoriaActiva] = useState<
     "TODOS" | CategoriaMaterial
   >("TODOS");
-  const [soloAlertasStock, setSoloAlertasStock] = useState(false);
   const [catalogoDesplegado, setCatalogoDesplegado] = useState(false);
 
   // Estado del Carrito / Nota de Remisión actual (Inicia 100% limpio al abrir la app)
@@ -237,6 +244,42 @@ export default function PuntoDeVentaPage() {
     DEFAULT_EMPRESA_CONFIG
   );
   const [modalConfigAbierto, setModalConfigAbierto] = useState(false);
+  const [zoomNotaPanel, setZoomNotaPanel] = useState<number>(ZOOM_DEFAULT);
+
+  useEffect(() => {
+    setZoomNotaPanel(obtenerZoomNotaLocal());
+
+    const syncZoomNota = () => setZoomNotaPanel(obtenerZoomNotaLocal());
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === ZOOM_NOTA_STORAGE_KEY) {
+        setZoomNotaPanel(normalizarFactorZoom(e.newValue));
+      }
+    };
+
+    window.addEventListener(ZOOM_NOTA_CHANGE_EVENT, syncZoomNota);
+    window.addEventListener("storage", handleStorage);
+
+    let channel: BroadcastChannel | null = null;
+    if (typeof BroadcastChannel !== "undefined") {
+      try {
+        channel = new BroadcastChannel(ZOOM_NOTA_BROADCAST_CHANNEL);
+        channel.onmessage = (event) => {
+          const z = event?.data?.zoom;
+          if (typeof z === "number") {
+            setZoomNotaPanel(normalizarFactorZoom(z));
+          }
+        };
+      } catch {
+        channel = null;
+      }
+    }
+
+    return () => {
+      window.removeEventListener(ZOOM_NOTA_CHANGE_EVENT, syncZoomNota);
+      window.removeEventListener("storage", handleStorage);
+      if (channel) channel.close();
+    };
+  }, []);
   const [modalListaPreciosAbierto, setModalListaPreciosAbierto] =
     useState(false);
   const [solicitudEliminacion, setSolicitudEliminacion] =
@@ -1437,11 +1480,9 @@ export default function PuntoDeVentaPage() {
         p.nombre.toLowerCase().includes(q) ||
         p.codigo.toLowerCase().includes(q) ||
         p.categoria.toLowerCase().includes(q);
-      const coincideStock =
-        !soloAlertasStock || p.stockActual <= p.stockMinimo;
-      return coincideCat && coincideTexto && coincideStock;
+      return coincideCat && coincideTexto;
     });
-  }, [productos, busqueda, categoriaActiva, soloAlertasStock]);
+  }, [productos, busqueda, categoriaActiva]);
 
   // Alertas activas
   const productosEnAlertaStock = useMemo(
@@ -2776,11 +2817,11 @@ export default function PuntoDeVentaPage() {
             <button
               type="button"
               onClick={() => setModalConfigAbierto(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-700 text-amber-400 border border-slate-600 text-xs font-extrabold transition"
+              className="inline-flex items-center justify-center p-2 rounded-lg bg-slate-900 hover:bg-slate-700 text-amber-400 border border-slate-600 transition"
               title="Configuración General de la Empresa y Folios NR"
+              aria-label="Configuración General de la Empresa y Folios NR"
             >
               <Settings className="w-4 h-4 text-amber-400" />
-              <span className="hidden md:inline">Configuración</span>
             </button>
           </nav>
 
@@ -2955,8 +2996,8 @@ export default function PuntoDeVentaPage() {
             <section className="lg:col-span-7 space-y-4">
               {/* Buscador Rápido (F2) + Filtro de Categorías */}
               <div className="bg-white border border-slate-300 rounded-xl p-4 shadow-2xs space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="relative flex-1 min-w-[260px]">
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="relative flex-1 min-w-[200px]">
                     <Search className="w-5 h-5 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
                       ref={inputBusquedaRef}
@@ -2992,24 +3033,6 @@ export default function PuntoDeVentaPage() {
                     )}
                   </div>
 
-                  {/* Filtro rápido de Alertas de Stock Mínimo */}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const nuevoEstado = !soloAlertasStock;
-                      setSoloAlertasStock(nuevoEstado);
-                      if (nuevoEstado) setCatalogoDesplegado(true);
-                    }}
-                    className={`inline-flex items-center gap-1.5 px-3.5 py-3 rounded-xl border text-xs font-extrabold transition ${
-                      soloAlertasStock
-                        ? "bg-amber-500 text-slate-950 border-amber-600"
-                        : "bg-[#F8F9FA] text-slate-700 border-slate-300 hover:bg-slate-200"
-                    }`}
-                  >
-                    <AlertTriangle className="w-4 h-4 text-amber-600" />
-                    Stock Mínimo ({productosEnAlertaStock.length})
-                  </button>
-
                   {/* Botón rápido para agregar producto */}
                   <button
                     type="button"
@@ -3017,7 +3040,7 @@ export default function PuntoDeVentaPage() {
                       setProductoEditarActivo(null);
                       setModalProductoAbierto(true);
                     }}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition shrink-0"
                   >
                     <PackagePlus className="w-4 h-4 text-green-400" />
                     Nuevo Material
@@ -3027,7 +3050,7 @@ export default function PuntoDeVentaPage() {
                   <button
                     type="button"
                     onClick={() => setModalListaPreciosAbierto(true)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-3 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-extrabold transition shadow-2xs"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-3 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-extrabold transition shadow-2xs shrink-0"
                     title="Ver y exportar Lista de Precios en PDF o Imagen"
                   >
                     <FileSpreadsheet className="w-4 h-4 text-white" />
@@ -3595,11 +3618,15 @@ export default function PuntoDeVentaPage() {
             {/* =============================================================== */}
             {/* DERECHA (5 cols): CARRITO / RESUMEN DE NOTA O COTIZACIÓN ACTUAL */}
             {/* =============================================================== */}
-            <aside
-              className={`lg:col-span-5 bg-white border-2 rounded-xl shadow-md overflow-hidden sticky top-20 ${
-                modoCotizacion ? "border-amber-500" : "border-slate-300"
-              }`}
-            >
+            <aside className="lg:col-span-5 sticky top-20">
+              <div
+                style={
+                  zoomNotaPanel !== 1 ? { zoom: zoomNotaPanel } : undefined
+                }
+                className={`w-full bg-white border-2 rounded-xl shadow-md overflow-hidden ${
+                  modoCotizacion ? "border-amber-500" : "border-slate-300"
+                }`}
+              >
               {/* Cabecera del Documento Actual con Folio NR- o COT- Editable */}
               <div
                 className={`px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 ${
@@ -3830,14 +3857,14 @@ export default function PuntoDeVentaPage() {
                       )}
 
                     {/* Selector del Cliente Activo + Botones Mostrador y Cotizar debajo */}
-                    <div className="flex items-start gap-1.5">
+                    <div className="space-y-2">
                       <select
                         value={clienteIdSeleccionado}
                         onChange={(e) => {
                           handleSeleccionarCliente(e.target.value);
                           setNombreClienteCotizacion("");
                         }}
-                        className="flex-1 px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-900 focus:outline-none focus:border-blue-700"
+                        className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-900 focus:outline-none focus:border-blue-700"
                       >
                         <option value="">
                           -- Seleccionar cliente (o usar Mostrador) --
@@ -3849,7 +3876,7 @@ export default function PuntoDeVentaPage() {
                         ))}
                       </select>
 
-                      <div className="flex flex-col gap-1.5 shrink-0">
+                      <div className="grid grid-cols-2 gap-2">
                         <button
                           type="button"
                           onClick={() => {
@@ -3857,7 +3884,7 @@ export default function PuntoDeVentaPage() {
                             setBusquedaClienteNota("");
                             setNombreClienteCotizacion("");
                           }}
-                          className={`px-2.5 py-2 rounded-lg border text-[11px] font-bold transition ${
+                          className={`w-full px-3 py-2 rounded-lg border text-[11px] font-bold transition ${
                             clienteIdSeleccionado === "cli-mostrador"
                               ? "bg-slate-900 text-white border-slate-900"
                               : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100"
@@ -3890,7 +3917,7 @@ export default function PuntoDeVentaPage() {
                               );
                             }
                           }}
-                          className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-extrabold transition flex items-center justify-center gap-1 ${
+                          className={`w-full px-3 py-2 rounded-lg border text-[11px] font-extrabold transition flex items-center justify-center gap-1 ${
                             modoCotizacion
                               ? "bg-amber-500 text-slate-950 border-amber-600 shadow-xs"
                               : "bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100"
@@ -4389,6 +4416,7 @@ export default function PuntoDeVentaPage() {
                     </div>
                   )}
                 </div>
+              </div>
               </div>
             </aside>
           </div>

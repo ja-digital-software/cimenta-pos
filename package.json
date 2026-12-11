@@ -1,6 +1,6 @@
 {
   "name": "cimenta-pos",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Cimenta — Punto de Venta para Materiales de Construcción (J&A Digital Software)",
   "author": "J&A Digital Software",
@@ -112,7 +112,7 @@
           ]
         }
       ],
-      "artifactName": "Cimenta-Setup.${ext}"
+      "artifactName": "Cimenta-Setup-${version}.${ext}"
     },
     "nsis": {
       "oneClick": false,

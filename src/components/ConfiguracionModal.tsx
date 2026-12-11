@@ -18,6 +18,11 @@ import {
   RefreshCw,
   FolderOpen,
   HardDrive,
+  Sun,
+  Moon,
+  ZoomIn,
+  ZoomOut,
+  Monitor,
 } from "lucide-react";
 import {
   APP_CONFIG,
@@ -25,6 +30,152 @@ import {
   EmpresaClienteConfig,
 } from "@/config/app.config";
 import { EstadoActualizacionDesktop } from "@/types/pos";
+import {
+  guardarYAplicarTema,
+  obtenerTemaLocal,
+  TemaAplicacion,
+  THEME_CHANGE_EVENT,
+  THEME_STORAGE_KEY,
+} from "@/lib/theme";
+import {
+  guardarYAplicarZoom,
+  guardarZoomNota,
+  normalizarFactorZoom,
+  obtenerZoomLocal,
+  obtenerZoomNotaLocal,
+  ZOOM_CHANGE_EVENT,
+  ZOOM_DEFAULT,
+  ZOOM_MAX,
+  ZOOM_MIN,
+  ZOOM_NOTA_CHANGE_EVENT,
+  ZOOM_NOTA_STORAGE_KEY,
+  ZOOM_PRESETS,
+  ZOOM_STEP,
+  ZOOM_STORAGE_KEY,
+} from "@/lib/zoom";
+
+interface ControlEscalaZoomProps {
+  titulo: string;
+  descripcion: string;
+  icono: React.ReactNode;
+  valor: number;
+  etiquetaAria: string;
+  onChange: (nuevoValor: number) => void;
+}
+
+/**
+ * Tarjeta reutilizable de escala/zoom (-, %, +, restablecer 100%, deslizador y accesos rápidos).
+ */
+function ControlEscalaZoom({
+  titulo,
+  descripcion,
+  icono,
+  valor,
+  etiquetaAria,
+  onChange,
+}: ControlEscalaZoomProps) {
+  const porcentaje = Math.round(valor * 100);
+
+  return (
+    <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-2xs space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="p-2 rounded-lg bg-slate-100 border border-slate-200 text-blue-700 shrink-0">
+            {icono}
+          </div>
+          <div className="min-w-0">
+            <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-800">
+              {titulo}
+            </h3>
+            <p className="text-[11px] text-slate-600 mt-0.5">{descripcion}</p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => onChange(valor - ZOOM_STEP)}
+            disabled={valor <= ZOOM_MIN}
+            title={`Alejar ${etiquetaAria} (-5%)`}
+            aria-label={`Alejar ${etiquetaAria}`}
+            className="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg border border-slate-300 bg-[#F8F9FA] hover:bg-slate-200 disabled:opacity-45 text-xs font-extrabold text-slate-800 transition"
+          >
+            <ZoomOut className="w-4 h-4 text-blue-700" />
+          </button>
+
+          <span
+            className="min-w-[60px] text-center px-2.5 py-2 rounded-lg bg-slate-900 text-white font-mono text-xs font-black"
+            title={`Escala actual de ${etiquetaAria}`}
+          >
+            {porcentaje}%
+          </span>
+
+          <button
+            type="button"
+            onClick={() => onChange(valor + ZOOM_STEP)}
+            disabled={valor >= ZOOM_MAX}
+            title={`Acercar ${etiquetaAria} (+5%)`}
+            aria-label={`Acercar ${etiquetaAria}`}
+            className="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg border border-slate-300 bg-[#F8F9FA] hover:bg-slate-200 disabled:opacity-45 text-xs font-extrabold text-slate-800 transition"
+          >
+            <ZoomIn className="w-4 h-4 text-blue-700" />
+          </button>
+
+          {porcentaje !== 100 && (
+            <button
+              type="button"
+              onClick={() => onChange(ZOOM_DEFAULT)}
+              title={`Restablecer escala de ${etiquetaAria} a 100%`}
+              className="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg border border-slate-300 bg-slate-100 hover:bg-slate-200 text-[11px] font-extrabold text-slate-700 transition"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              100%
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="flex items-center gap-3 pt-1">
+        <span className="text-[11px] font-mono font-bold text-slate-500">
+          {Math.round(ZOOM_MIN * 100)}%
+        </span>
+        <input
+          type="range"
+          min={Math.round(ZOOM_MIN * 100)}
+          max={Math.round(ZOOM_MAX * 100)}
+          step={Math.round(ZOOM_STEP * 100)}
+          value={porcentaje}
+          onChange={(e) => onChange(Number(e.target.value) / 100)}
+          aria-label={`Porcentaje de zoom de ${etiquetaAria}`}
+          className="flex-1 accent-blue-700 cursor-pointer"
+        />
+        <span className="text-[11px] font-mono font-bold text-slate-500">
+          {Math.round(ZOOM_MAX * 100)}%
+        </span>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-1.5">
+        {ZOOM_PRESETS.map((preset) => {
+          const activo = porcentaje === Math.round(preset.factor * 100);
+          return (
+            <button
+              key={preset.factor}
+              type="button"
+              onClick={() => onChange(preset.factor)}
+              className={`px-2.5 py-1 rounded-lg border text-[11px] font-extrabold transition ${
+                activo
+                  ? "bg-blue-700 border-blue-700 text-white shadow-2xs"
+                  : "bg-[#F8F9FA] border-slate-300 text-slate-700 hover:bg-slate-200"
+              }`}
+            >
+              {preset.etiqueta}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 interface ConfiguracionModalProps {
   abierto: boolean;
@@ -75,6 +226,62 @@ export function ConfiguracionModal({
       ""
   );
   const [errorForm, setErrorForm] = useState("");
+  const [temaVisual, setTemaVisual] = useState<TemaAplicacion>("light");
+  const [zoomVisual, setZoomVisual] = useState<number>(ZOOM_DEFAULT);
+  const [zoomNotaVisual, setZoomNotaVisual] = useState<number>(ZOOM_DEFAULT);
+
+  useEffect(() => {
+    if (!abierto) return;
+    setTemaVisual(obtenerTemaLocal());
+    setZoomVisual(obtenerZoomLocal());
+    setZoomNotaVisual(obtenerZoomNotaLocal());
+
+    if (typeof window !== "undefined" && window.cimentaDesktop?.obtenerZoom) {
+      window.cimentaDesktop
+        .obtenerZoom()
+        .then((res) => {
+          const factor = normalizarFactorZoom(res?.zoomFactor);
+          setZoomVisual(factor);
+        })
+        .catch(() => {});
+    }
+
+    const syncTema = () => setTemaVisual(obtenerTemaLocal());
+    const syncZoom = () => setZoomVisual(obtenerZoomLocal());
+    const syncZoomNota = () => setZoomNotaVisual(obtenerZoomNotaLocal());
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === THEME_STORAGE_KEY) syncTema();
+      if (e.key === ZOOM_STORAGE_KEY) syncZoom();
+      if (e.key === ZOOM_NOTA_STORAGE_KEY) syncZoomNota();
+    };
+
+    window.addEventListener(THEME_CHANGE_EVENT, syncTema);
+    window.addEventListener(ZOOM_CHANGE_EVENT, syncZoom);
+    window.addEventListener(ZOOM_NOTA_CHANGE_EVENT, syncZoomNota);
+    window.addEventListener("storage", handleStorage);
+    return () => {
+      window.removeEventListener(THEME_CHANGE_EVENT, syncTema);
+      window.removeEventListener(ZOOM_CHANGE_EVENT, syncZoom);
+      window.removeEventListener(ZOOM_NOTA_CHANGE_EVENT, syncZoomNota);
+      window.removeEventListener("storage", handleStorage);
+    };
+  }, [abierto]);
+
+  const handleToggleTema = () => {
+    const siguiente: TemaAplicacion = temaVisual === "dark" ? "light" : "dark";
+    setTemaVisual(siguiente);
+    guardarYAplicarTema(siguiente);
+  };
+
+  const handleCambiarZoom = (nuevoZoom: number) => {
+    const aplicado = guardarYAplicarZoom(nuevoZoom);
+    setZoomVisual(aplicado);
+  };
+
+  const handleCambiarZoomNota = (nuevoZoom: number) => {
+    const aplicado = guardarZoomNota(nuevoZoom);
+    setZoomNotaVisual(aplicado);
+  };
 
   // Estado de entorno de escritorio y actualizaciones (Electron / Producción)
   const [esElectronDesktop, setEsElectronDesktop] = useState(false);
@@ -323,6 +530,92 @@ export function ConfiguracionModal({
               {errorForm}
             </div>
           )}
+
+          {/* APARIENCIA VISUAL: Interruptor solo iconos (Modo Claro / Modo Oscuro) */}
+          <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-2xs flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="p-2 rounded-lg bg-slate-100 border border-slate-200 shrink-0">
+                {temaVisual === "dark" ? (
+                  <Moon className="w-4 h-4 text-amber-400" />
+                ) : (
+                  <Sun className="w-4 h-4 text-amber-500" />
+                )}
+              </div>
+              <div className="min-w-0">
+                <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-800">
+                  Apariencia y Descanso Visual
+                </h3>
+                <p className="text-[11px] text-slate-600 mt-0.5">
+                  Alterna entre modo claro y oscuro para reducir la fatiga visual en mostrador.
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              role="switch"
+              aria-checked={temaVisual === "dark"}
+              aria-label={
+                temaVisual === "dark"
+                  ? "Cambiar a modo claro"
+                  : "Cambiar a modo oscuro"
+              }
+              title={
+                temaVisual === "dark"
+                  ? "Cambiar a modo claro"
+                  : "Cambiar a modo oscuro"
+              }
+              onClick={handleToggleTema}
+              className={`relative inline-flex h-[42px] w-[78px] shrink-0 cursor-pointer items-center justify-between rounded-full border px-1 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-amber-400/70 ${
+                temaVisual === "dark"
+                  ? "bg-slate-800 border-amber-400/50"
+                  : "bg-slate-200 border-slate-300"
+              }`}
+            >
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none absolute top-1 left-1 h-8 w-8 rounded-full shadow-sm transition-transform duration-200 ${
+                  temaVisual === "dark"
+                    ? "translate-x-9 bg-slate-950 border border-slate-700"
+                    : "translate-x-0 bg-white border border-slate-200"
+                }`}
+              />
+              <span className="relative z-10 w-8 h-8 flex items-center justify-center">
+                <Sun
+                  className={`w-4 h-4 transition-colors duration-200 ${
+                    temaVisual === "dark" ? "text-slate-400" : "text-amber-500"
+                  }`}
+                />
+              </span>
+              <span className="relative z-10 w-8 h-8 flex items-center justify-center">
+                <Moon
+                  className={`w-4 h-4 transition-colors duration-200 ${
+                    temaVisual === "dark" ? "text-amber-300" : "text-slate-500"
+                  }`}
+                />
+              </span>
+            </button>
+          </div>
+
+          {/* ESCALA Y ZOOM DE PANTALLA (Ajuste global para monitores pequeños) */}
+          <ControlEscalaZoom
+            titulo="Escala y Zoom de Pantalla"
+            descripcion="Aleja o acerca toda la interfaz para ver las pantallas completas sin desplazamiento según tu monitor."
+            icono={<Monitor className="w-4 h-4" />}
+            valor={zoomVisual}
+            etiquetaAria="toda la pantalla"
+            onChange={handleCambiarZoom}
+          />
+
+          {/* ESCALA DEL PANEL DE NOTA DE REMISIÓN (Zoom independiente para el módulo derecho de nota) */}
+          <ControlEscalaZoom
+            titulo="Escala del Panel de Nota de Remisión"
+            descripcion="Ajusta únicamente el tamaño del apartado donde se genera la nota de remisión (cliente, materiales, totales y cobro) para ver todo completo sin desplazarte."
+            icono={<FileText className="w-4 h-4" />}
+            valor={zoomNotaVisual}
+            etiquetaAria="la nota de remisión"
+            onChange={handleCambiarZoomNota}
+          />
 
           {/* SECCIÓN 1: Datos de la Empresa Cliente (Materialista) */}
           <div className="bg-white border border-slate-300 rounded-xl p-4 space-y-4 shadow-2xs">

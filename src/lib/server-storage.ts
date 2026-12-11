@@ -96,14 +96,17 @@ export function obtenerRutaArchivoConfigEmpresa(): string {
 }
 
 function resolverRutaFallbackPublicData(nombreArchivo: string): string | null {
+  const resourcesPath = (
+    process as NodeJS.Process & { resourcesPath?: string }
+  ).resourcesPath;
   const candidatos = [
     path.join(process.cwd(), "public", "data", nombreArchivo),
-    process.resourcesPath
-      ? path.join(process.resourcesPath, "public", "data", nombreArchivo)
+    resourcesPath
+      ? path.join(resourcesPath, "public", "data", nombreArchivo)
       : "",
-    process.resourcesPath
+    resourcesPath
       ? path.join(
-          process.resourcesPath,
+          resourcesPath,
           "standalone",
           "public",
           "data",

@@ -452,8 +452,8 @@ function crearVentanaPrincipal(urlPos) {
     title: "Cimenta — Punto de Venta para Materiales de Construcción (J&A Digital Software)",
     width: 1440,
     height: 900,
-    minWidth: 1024,
-    minHeight: 700,
+    minWidth: 800,
+    minHeight: 560,
     show: false,
     autoHideMenuBar: true,
     backgroundColor: "#F8F9FA",
@@ -467,12 +467,17 @@ function crearVentanaPrincipal(urlPos) {
 
   mainWindow.loadURL(urlPos);
 
+  mainWindow.webContents.on("did-finish-load", () => {
+    aplicarZoomVentana(leerZoomConfig(app.getPath("userData")));
+  });
+
   mainWindow.once("ready-to-show", () => {
     if (splashWindow && !splashWindow.isDestroyed()) {
       splashWindow.close();
       splashWindow = null;
     }
     if (mainWindow && !mainWindow.isDestroyed()) {
+      aplicarZoomVentana(leerZoomConfig(app.getPath("userData")));
       mainWindow.maximize();
       mainWindow.show();
       mainWindow.focus();
@@ -488,38 +493,72 @@ function crearVentanaPrincipal(urlPos) {
 // SISTEMA DE ACTUALIZACIONES AUTOMÁTICAS Y MANUALES (electron-updater)
 // ============================================================================
 
-function leerUpdateFeedUrlConfig(userDataDir) {
+const ZOOM_MIN = 0.65;
+const ZOOM_MAX = 1.3;
+
+function leerConfigJsonPersistente(userDataDir) {
   try {
     const rutaConfigJson = path.join(userDataDir, "config.json");
     if (fs.existsSync(rutaConfigJson)) {
-      const parsed = JSON.parse(fs.readFileSync(rutaConfigJson, "utf8"));
-      return String(
-        parsed?.CIMENTA_UPDATE_URL || parsed?.updateFeedUrl || ""
-      ).trim();
+      return JSON.parse(fs.readFileSync(rutaConfigJson, "utf8")) || {};
     }
   } catch {
     // Ignorar error de lectura
   }
-  return String(process.env.CIMENTA_UPDATE_URL || "").trim();
+  return {};
 }
 
-function guardarUpdateFeedUrlConfig(userDataDir, nuevaUrl) {
+function guardarConfigJsonPersistente(userDataDir, cambios) {
   try {
     const rutaConfigJson = path.join(userDataDir, "config.json");
-    let actual = {};
-    if (fs.existsSync(rutaConfigJson)) {
-      try {
-        actual = JSON.parse(fs.readFileSync(rutaConfigJson, "utf8")) || {};
-      } catch {
-        actual = {};
-      }
-    }
-    actual.updateFeedUrl = String(nuevaUrl || "").trim();
-    fs.writeFileSync(rutaConfigJson, JSON.stringify(actual, null, 2), "utf8");
+    const actual = leerConfigJsonPersistente(userDataDir);
+    fs.writeFileSync(
+      rutaConfigJson,
+      JSON.stringify({ ...actual, ...cambios }, null, 2),
+      "utf8"
+    );
     return true;
   } catch {
     return false;
   }
+}
+
+function normalizarZoomFactor(valor) {
+  const num = Number(valor);
+  if (!Number.isFinite(num) || num <= 0) return 1.0;
+  const clamped = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, num));
+  return Math.round(clamped * 100) / 100;
+}
+
+function leerZoomConfig(userDataDir) {
+  const parsed = leerConfigJsonPersistente(userDataDir);
+  return normalizarZoomFactor(parsed?.zoomFactor);
+}
+
+function aplicarZoomVentana(factor) {
+  const z = normalizarZoomFactor(factor);
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    try {
+      mainWindow.webContents.setZoomFactor(z);
+    } catch {
+      // Ignorar si la ventana aún está inicializando
+    }
+  }
+  return z;
+}
+
+function leerUpdateFeedUrlConfig(userDataDir) {
+  const parsed = leerConfigJsonPersistente(userDataDir);
+  const url = String(
+    parsed?.CIMENTA_UPDATE_URL || parsed?.updateFeedUrl || ""
+  ).trim();
+  return url || String(process.env.CIMENTA_UPDATE_URL || "").trim();
+}
+
+function guardarUpdateFeedUrlConfig(userDataDir, nuevaUrl) {
+  return guardarConfigJsonPersistente(userDataDir, {
+    updateFeedUrl: String(nuevaUrl || "").trim(),
+  });
 }
 
 function notificarEstadoActualizacionVentana(parcial) {
@@ -670,7 +709,22 @@ ipcMain.handle("cimenta:info-entorno", () => ({
   ngrokUrl,
   ngrokError,
   estadoActualizacion,
+  zoomFactor: leerZoomConfig(app.getPath("userData")),
 }));
+
+ipcMain.handle("cimenta:obtener-zoom", () => ({
+  ok: true,
+  zoomFactor: leerZoomConfig(app.getPath("userData")),
+}));
+
+ipcMain.handle("cimenta:establecer-zoom", (_event, factor) => {
+  const zoomNormalizado = normalizarZoomFactor(factor);
+  guardarConfigJsonPersistente(app.getPath("userData"), {
+    zoomFactor: zoomNormalizado,
+  });
+  aplicarZoomVentana(zoomNormalizado);
+  return { ok: true, zoomFactor: zoomNormalizado };
+});
 
 ipcMain.handle("cimenta:estado-actualizacion", () => estadoActualizacion);
 

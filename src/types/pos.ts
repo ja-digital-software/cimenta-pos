@@ -265,7 +265,12 @@ export interface CimentaDesktopApi {
     ngrokUrl?: string | null;
     ngrokError?: string | null;
     estadoActualizacion?: EstadoActualizacionDesktop;
+    zoomFactor?: number;
   }>;
+  obtenerZoom?: () => Promise<{ ok: boolean; zoomFactor: number }>;
+  establecerZoom?: (
+    factor: number
+  ) => Promise<{ ok: boolean; zoomFactor: number }>;
   obtenerEstadoActualizacion?: () => Promise<EstadoActualizacionDesktop>;
   buscarActualizaciones: (urlOpcional?: string) => Promise<{
     ok: boolean;

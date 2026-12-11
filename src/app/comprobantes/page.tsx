@@ -55,7 +55,7 @@ function PortalComprobantesContent() {
     DEFAULT_EMPRESA_CONFIG
   );
   const [esHostExterno, setEsHostExterno] = useState(false);
-  const [folioInput, setFolioInput] = useState(folioParam || "NR-1042");
+  const [folioInput, setFolioInput] = useState(folioParam || "NR-");
   const [notaEncontrada, setNotaEncontrada] =
     useState<NotaRemisionItem | null>(null);
   const [buscandoNota, setBuscandoNota] = useState(false);
@@ -88,11 +88,16 @@ function PortalComprobantesContent() {
   const [copiadoClabe, setCopiadoClabe] = useState(false);
 
   const buscarNotaPorFolio = async (folioABuscar: string) => {
-    const limpio = folioABuscar.trim().toUpperCase();
+    let limpio = folioABuscar.trim().toUpperCase();
+    if (/^NR(\d+)$/.test(limpio)) {
+      limpio = limpio.replace(/^NR(\d+)$/, "NR-$1");
+    } else if (/^\d+$/.test(limpio)) {
+      limpio = `NR-${limpio}`;
+    }
     setErrorBusqueda("");
     setEnviadoConExito(false);
 
-    if (!limpio) {
+    if (!limpio || limpio === "NR" || limpio === "NR-") {
       setErrorBusqueda("Ingresa un Folio de Nota válido (ej. NR-1042).");
       return;
     }
@@ -145,7 +150,18 @@ function PortalComprobantesContent() {
     }
 
     setConfigEmpresa(obtenerConfigEmpresaLocal());
-    buscarNotaPorFolio(folioParam || "NR-1042");
+    if (folioParam) {
+      buscarNotaPorFolio(folioParam);
+    } else {
+      fetch("/api/comprobantes", { cache: "no-store" })
+        .then((r) => r.json())
+        .then((data) => {
+          if (data?.configEmpresa) {
+            setConfigEmpresa(data.configEmpresa);
+          }
+        })
+        .catch(() => {});
+    }
   }, [folioParam]);
 
   const handleSeleccionarComprobante = async (
@@ -383,6 +399,12 @@ function PortalComprobantesContent() {
                 type="text"
                 value={folioInput}
                 onChange={(e) => setFolioInput(e.target.value.toUpperCase())}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    buscarNotaPorFolio(folioInput);
+                  }
+                }}
                 placeholder="Ej. NR-1042"
                 className="w-full pl-10 pr-4 py-3 rounded-xl border-2 border-slate-300 bg-[#F8F9FA] font-black text-sm text-slate-900 focus:bg-white focus:border-blue-700 focus:outline-none uppercase"
               />

@@ -32,4 +32,7 @@ contextBridge.exposeInMainWorld("cimentaDesktop", {
   cerrarAplicacion: () => ipcRenderer.invoke("cimenta:cerrar-aplicacion"),
   cambiarEstadoTunel: (encender) =>
     ipcRenderer.invoke("cimenta:cambiar-estado-tunel", Boolean(encender)),
+  obtenerZoom: () => ipcRenderer.invoke("cimenta:obtener-zoom"),
+  establecerZoom: (factor) =>
+    ipcRenderer.invoke("cimenta:establecer-zoom", factor),
 });

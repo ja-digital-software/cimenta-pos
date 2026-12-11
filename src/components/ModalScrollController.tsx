@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { ThemeSyncController } from "@/components/ThemeSyncController";
 
 const SCROLLABLE_OVERFLOW_VALUES = new Set(["auto", "scroll", "overlay"]);
 
@@ -215,5 +216,5 @@ export default function ModalScrollController() {
     };
   }, []);
 
-  return null;
+  return <ThemeSyncController />;
 }
