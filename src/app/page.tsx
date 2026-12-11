@@ -3097,12 +3097,12 @@ export default function PuntoDeVentaPage() {
             {/* =============================================================== */}
             {/* IZQUIERDA (7 cols): BUSCADOR RÁPIDO Y CATÁLOGO DE MATERIALES    */}
             {/* =============================================================== */}
-            <section className="lg:col-span-7 flex flex-col gap-3 lg:h-full lg:min-h-0">
-              {/* Buscador Rápido (F2) + Filtro de Categorías */}
-              <div className="shrink-0 bg-white border border-slate-300 rounded-xl p-4 shadow-2xs space-y-3">
+            <section className="lg:col-span-7 flex flex-col gap-2.5 lg:h-full lg:min-h-0">
+              {/* Buscador Rápido (F2) + Categorías en píldoras + Control de Catálogo */}
+              <div className="shrink-0 bg-white border border-slate-300 rounded-xl p-3 shadow-2xs space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <div className="relative flex-1 min-w-[200px]">
-                    <Search className="w-5 h-5 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       ref={inputBusquedaRef}
                       type="text"
@@ -3119,8 +3119,8 @@ export default function PuntoDeVentaPage() {
                           setCatalogoDesplegado(true);
                         }
                       }}
-                      placeholder="Buscar material por nombre o código (Ej. Arena m², Varilla 3/8, Tolteca)... [Atajo F2]"
-                      className="w-full pl-11 pr-20 py-3 rounded-xl border-2 border-slate-300 bg-[#F8F9FA] text-sm font-semibold text-slate-900 placeholder:text-slate-500 focus:bg-white focus:border-blue-700 focus:outline-none"
+                      placeholder="Buscar material por nombre o código (Ej. Arena m², Varilla 3/8)... [F2]"
+                      className="w-full pl-9 pr-16 py-2 rounded-xl border-2 border-slate-300 bg-[#F8F9FA] text-xs sm:text-sm font-semibold text-slate-900 placeholder:text-slate-500 focus:bg-white focus:border-blue-700 focus:outline-none"
                     />
                     {busqueda ? (
                       <button
@@ -3131,7 +3131,7 @@ export default function PuntoDeVentaPage() {
                         Limpiar
                       </button>
                     ) : (
-                      <kbd className="absolute right-3 top-1/2 -translate-y-1/2 px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-mono text-xs font-bold">
+                      <kbd className="absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 font-mono text-[11px] font-bold">
                         F2
                       </kbd>
                     )}
@@ -3144,7 +3144,7 @@ export default function PuntoDeVentaPage() {
                       setProductoEditarActivo(null);
                       setModalProductoAbierto(true);
                     }}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition shrink-0"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition shrink-0"
                   >
                     <PackagePlus className="w-4 h-4 text-green-400" />
                     Nuevo Material
@@ -3154,7 +3154,7 @@ export default function PuntoDeVentaPage() {
                   <button
                     type="button"
                     onClick={() => setModalListaPreciosAbierto(true)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-3 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-extrabold transition shadow-2xs shrink-0"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-extrabold transition shadow-2xs shrink-0"
                     title="Ver y exportar Lista de Precios en PDF o Imagen"
                   >
                     <FileSpreadsheet className="w-4 h-4 text-white" />
@@ -3162,566 +3162,536 @@ export default function PuntoDeVentaPage() {
                   </button>
                 </div>
 
-                {/* Botones de Categoría (Polvos, Aceros, Cementos, Plomería, Ferretería) */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2">
-                  {CATEGORIAS_FILTRO.map((cat) => {
-                    const activo = categoriaActiva === cat.id && catalogoDesplegado;
-                    return (
-                      <button
-                        key={cat.id}
-                        type="button"
-                        onClick={() => {
-                          setCategoriaActiva(cat.id);
-                          setCatalogoDesplegado(true);
-                        }}
-                        className={`p-2.5 rounded-lg border text-left transition ${
-                          activo
-                            ? "bg-slate-900 text-white border-slate-900 shadow-2xs"
-                            : "bg-[#F8F9FA] text-slate-800 border-slate-300 hover:bg-slate-200/70"
-                        }`}
-                      >
-                        <p className="text-xs font-extrabold">{cat.etiqueta}</p>
-                        <p
-                          className={`text-[10px] truncate ${
-                            activo ? "text-slate-300" : "text-slate-500"
+                {/* Filtros rápidos de Categoría con contador + Desplegar/Contraer */}
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {CATEGORIAS_FILTRO.map((cat) => {
+                      const activo =
+                        categoriaActiva === cat.id && catalogoDesplegado;
+                      const conteo =
+                        cat.id === "TODOS"
+                          ? productos.length
+                          : productos.filter((p) => p.categoria === cat.id)
+                              .length;
+                      return (
+                        <button
+                          key={cat.id}
+                          type="button"
+                          onClick={() => {
+                            setCategoriaActiva(cat.id);
+                            setCatalogoDesplegado(true);
+                          }}
+                          title={cat.ejemplo}
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-extrabold transition ${
+                            activo
+                              ? "bg-slate-900 text-white border-slate-900 shadow-2xs"
+                              : "bg-[#F8F9FA] text-slate-800 border-slate-300 hover:bg-slate-200/70"
                           }`}
                         >
-                          {cat.ejemplo}
-                        </p>
-                      </button>
-                    );
-                  })}
-                </div>
+                          <span>{cat.etiqueta}</span>
+                          <span
+                            className={`px-1.5 py-0.5 rounded-full text-[10px] font-black ${
+                              activo
+                                ? "bg-slate-700 text-amber-300"
+                                : "bg-slate-200 text-slate-700"
+                            }`}
+                          >
+                            {conteo}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
 
-                {/* Barra / Botón para Desplegar u Ocultar el Catálogo de Materiales */}
-                <div className="pt-1">
                   <button
                     type="button"
                     onClick={() => setCatalogoDesplegado((prev) => !prev)}
-                    className={`w-full px-4 py-3 rounded-xl border-2 font-black text-xs transition flex items-center justify-between gap-3 ${
+                    className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border font-black text-[11px] transition shrink-0 ${
                       catalogoDesplegado
                         ? "bg-slate-900 text-white border-slate-900 hover:bg-slate-800"
-                        : "bg-blue-50/70 hover:bg-blue-100/80 text-blue-950 border-blue-300 hover:border-blue-600"
+                        : "bg-blue-700 hover:bg-blue-800 text-white border-blue-700 shadow-2xs"
                     }`}
                   >
-                    <span className="flex items-center gap-2">
-                      <LayoutGrid
-                        className={`w-4 h-4 ${
-                          catalogoDesplegado ? "text-green-400" : "text-blue-700"
-                        }`}
-                      />
+                    <LayoutGrid
+                      className={`w-3.5 h-3.5 ${
+                        catalogoDesplegado ? "text-green-400" : "text-white"
+                      }`}
+                    />
+                    <span>
                       {catalogoDesplegado
-                        ? `Ocultar Catálogo de Materiales (${productosFiltrados.length} visibles)`
-                        : `Desplegar Catálogo de Materiales (${productosFiltrados.length} productos disponibles)`}
+                        ? `Contraer (${productosFiltrados.length})`
+                        : `Desplegar Catálogo (${productosFiltrados.length})`}
                     </span>
-
-                    <div className="flex items-center gap-2 shrink-0">
-                      <kbd
-                        className={`px-2 py-0.5 rounded font-mono text-[11px] font-bold border ${
-                          catalogoDesplegado
-                            ? "bg-slate-800 text-amber-300 border-slate-600"
-                            : "bg-white text-blue-900 border-blue-300"
-                        }`}
-                      >
-                        F1
-                      </kbd>
-                      <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-extrabold ${
-                          catalogoDesplegado
-                            ? "bg-slate-800 text-slate-200"
-                            : "bg-blue-700 text-white shadow-2xs"
-                        }`}
-                      >
-                        {catalogoDesplegado ? (
-                          <>
-                            Contraer Catálogo
-                            <ChevronUp className="w-3.5 h-3.5" />
-                          </>
-                        ) : (
-                          <>
-                            Desplegar Catálogo
-                            <ChevronDown className="w-3.5 h-3.5" />
-                          </>
-                        )}
-                      </span>
-                    </div>
+                    <kbd className="px-1.5 py-0.5 rounded font-mono text-[10px] font-bold bg-slate-800 text-amber-300 border border-slate-600">
+                      F1
+                    </kbd>
+                    {catalogoDesplegado ? (
+                      <ChevronUp className="w-3.5 h-3.5" />
+                    ) : (
+                      <ChevronDown className="w-3.5 h-3.5" />
+                    )}
                   </button>
                 </div>
               </div>
 
-              {/* Cuadrícula de Materiales (Limitada hasta el pie de página para mantener simetría) */}
-              {catalogoDesplegado && (
-                <div className="lg:flex-1 lg:min-h-0 lg:overflow-y-auto lg:pr-1">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pb-1">
-                  {productosFiltrados.map((prod) => {
-                    const enAlerta = prod.stockActual <= prod.stockMinimo;
-                    const itemEnCarrito = carrito.find(
-                      (c) => c.productoId === prod.id
-                    );
-                    const unidadesProd = obtenerUnidadesProducto(prod);
-                    const unidadActivaId = unidadCatalogoActiva[prod.id] || null;
-                    const unidadSeleccionada = unidadesProd.find(
-                      (u) => u.unidadMedida === unidadActivaId
-                    );
-                    const calculoUnidadSeleccionada = unidadSeleccionada
-                      ? calcularPrecioUnidadConDescuento(unidadSeleccionada, 1)
-                      : null;
-                    const equivUnidadSeleccionada = unidadSeleccionada
-                      ? calcularEquivalenciaStockUnidad(
-                          prod,
-                          unidadSeleccionada,
-                          1
-                        )
-                      : null;
-                    const primeraSecundaria = unidadesProd.find(
-                      (u) => u.unidadMedida !== prod.unidadMedida
-                    );
-                    const equivPrimeraSecundaria = primeraSecundaria
-                      ? calcularEquivalenciaStockUnidad(
-                          prod,
-                          primeraSecundaria,
-                          1
-                        )
-                      : null;
-
-                    return (
-                      <div
-                        key={prod.id}
-                        className={`bg-white rounded-xl border-2 p-4 transition flex flex-col justify-between ${
-                          itemEnCarrito
-                            ? "border-green-700 ring-2 ring-green-700/15"
-                            : enAlerta
-                            ? "border-amber-400"
-                            : "border-slate-300 hover:border-slate-400"
-                        }`}
-                      >
-                        <div>
-                          <div className="flex items-center justify-between gap-2 mb-1.5">
-                            <span className="px-2 py-0.5 rounded bg-slate-100 border border-slate-300 text-[11px] font-mono font-bold text-slate-700">
-                              {prod.codigo} • {prod.categoria}
-                            </span>
-
-                            <div className="flex items-center gap-1.5">
-                              <span
-                                className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
-                                  enAlerta
-                                    ? "bg-amber-100 text-amber-900 border border-amber-400"
-                                    : "bg-slate-100 text-slate-700"
-                                }`}
-                              >
-                                {enAlerta ? "⚠ Stock Bajo: " : "Stock: "}
-                                {unidadSeleccionada &&
-                                equivUnidadSeleccionada &&
-                                !equivUnidadSeleccionada.esUnidadPrincipal ? (
-                                  <strong>
-                                    {formatearCantidadStock(
-                                      equivUnidadSeleccionada.stockDisponibleEnUnidad
-                                    )}{" "}
-                                    {unidadSeleccionada.unidadEtiqueta} (
-                                    {formatearCantidadStock(prod.stockActual)}{" "}
-                                    {prod.unidadEtiqueta})
-                                  </strong>
-                                ) : (
-                                  <strong>
-                                    {formatearCantidadStock(prod.stockActual)}{" "}
-                                    {prod.unidadEtiqueta}
-                                    {primeraSecundaria && equivPrimeraSecundaria
-                                      ? ` (${formatearCantidadStock(
-                                          equivPrimeraSecundaria.stockDisponibleEnUnidad
-                                        )} ${primeraSecundaria.unidadEtiqueta})`
-                                      : ""}
-                                  </strong>
-                                )}
-                              </span>
-
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setProductoEditarActivo(prod);
-                                  setModalProductoAbierto(true);
-                                }}
-                                className="p-1.5 rounded-lg bg-slate-100 hover:bg-blue-100 border border-slate-300 hover:border-blue-400 text-slate-700 hover:text-blue-800 transition"
-                                title="Editar nombre, unidades de medida, precios y descuentos"
-                              >
-                                <Pencil className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
-                          </div>
-
-                          <h3 className="text-sm font-black text-slate-900 leading-snug">
-                            {prod.nombre}
-                          </h3>
-                          <p className="text-xs text-slate-500 mt-0.5">
-                            {prod.ubicacionPatio}
-                          </p>
-                        </div>
-
-                        {/* Recuadros con botones de solo el icono de la unidad (antes de que aparezca el precio) */}
-                        <div className="mt-3 pt-3 border-t border-slate-200 space-y-2.5">
-                          <div className="flex items-center justify-between gap-2">
-                            <div className="flex items-center gap-2 flex-wrap">
-                              {unidadesProd.map((u) => {
-                                const activa =
-                                  unidadActivaId === u.unidadMedida;
-                                const enCarritoEstaUnidad = carrito.some(
-                                  (c) =>
-                                    c.productoId === prod.id &&
-                                    (c.unidadMedida || prod.unidadMedida) ===
-                                      u.unidadMedida
-                                );
-
-                                return (
-                                  <button
-                                    key={`${prod.id}-${u.unidadMedida}`}
-                                    type="button"
-                                    onClick={() =>
-                                      setUnidadCatalogoActiva((prev) => ({
-                                        ...prev,
-                                        [prod.id]:
-                                          prev[prod.id] === u.unidadMedida
-                                            ? null
-                                            : u.unidadMedida,
-                                      }))
-                                    }
-                                    aria-label={u.unidadEtiqueta}
-                                    title={`${u.unidadEtiqueta} — ${formatearMoneda(
-                                      u.precioUnitario
-                                    )}${
-                                      u.aplicaDescuentoUnidadCompleta &&
-                                      (u.valorDescuento || 0) > 0
-                                        ? " (con descuento en unidad completa)"
-                                        : ""
-                                    }`}
-                                    className={`relative w-10 h-10 rounded-xl border-2 flex items-center justify-center transition ${
-                                      activa
-                                        ? "bg-slate-900 text-amber-300 border-slate-900 shadow-sm scale-105"
-                                        : enCarritoEstaUnidad
-                                        ? "bg-green-50 text-green-900 border-green-600 hover:bg-green-100"
-                                        : "bg-[#F8F9FA] text-slate-700 border-slate-300 hover:border-blue-600 hover:text-blue-800 hover:bg-blue-50/50"
-                                    }`}
-                                  >
-                                    <IconoUnidadMedida
-                                      unidad={u.unidadMedida}
-                                      className="w-5 h-5"
-                                    />
-                                    {enCarritoEstaUnidad && (
-                                      <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-green-600 border border-white" />
-                                    )}
-                                  </button>
-                                );
-                              })}
-                            </div>
-
-                            {!unidadSeleccionada && (
-                              <span className="text-[11px] font-semibold text-slate-400 text-right">
-                                Elige icono de unidad
-                              </span>
-                            )}
-                          </div>
-
-                          {/* Después de dar clic en el botón con el icono: aparece el precio específico y los controles por fracciones o enteros */}
-                          {unidadSeleccionada && calculoUnidadSeleccionada && (
-                            <div className="bg-[#F8F9FA] border border-slate-300 rounded-xl p-2.5 space-y-2">
-                              <div className="flex items-start justify-between gap-2">
-                                <div>
-                                  <span className="text-[11px] font-extrabold uppercase text-slate-600 block">
-                                    Precio por {unidadSeleccionada.unidadEtiqueta}
-                                  </span>
-                                  <div className="flex items-baseline gap-2 flex-wrap">
-                                    <span className="text-lg font-black text-slate-900">
-                                      {formatearMoneda(
-                                        unidadSeleccionada.precioUnitario
-                                      )}
-                                    </span>
-                                    {equivUnidadSeleccionada && (
-                                      <span className="px-2 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-blue-900 text-[10px] font-bold">
-                                        Disp:{" "}
-                                        <strong>
-                                          {formatearCantidadStock(
-                                            equivUnidadSeleccionada.stockDisponibleEnUnidad
-                                          )}{" "}
-                                          {unidadSeleccionada.unidadEtiqueta}
-                                        </strong>
-                                        {!equivUnidadSeleccionada.esUnidadPrincipal
-                                          ? ` (${equivUnidadSeleccionada.textoRelacion})`
-                                          : ""}
-                                      </span>
-                                    )}
-                                    {calculoUnidadSeleccionada.tieneReglaDescuento && (
-                                      <span className="px-2 py-0.5 rounded-full bg-green-100 border border-green-400 text-green-900 text-[10px] font-black">
-                                        {calculoUnidadSeleccionada.umbralMinimo >
-                                        1
-                                          ? `A partir de ${
-                                              calculoUnidadSeleccionada.umbralMinimo
-                                            } pzas (${
-                                              calculoUnidadSeleccionada.esPrecioToneladaMayoreo
-                                                ? "Precio Tonelada"
-                                                : "Mayoreo"
-                                            }): `
-                                          : "Unidad completa: "}
-                                        {formatearMoneda(
-                                          calculoUnidadSeleccionada.precioUnidadCompletaConDescuento
-                                        )}{" "}
-                                        c/u (-
-                                        {formatearMoneda(
-                                          calculoUnidadSeleccionada.descuentoPorUnidadCompleta
-                                        )}
-                                        )
-                                      </span>
-                                    )}
-                                  </div>
-                                </div>
-                              </div>
-
-                              {/* Controles para agregar por fracciones o por enteros según sea el caso */}
-                              <div className="flex items-center gap-1.5 flex-wrap justify-end pt-1 border-t border-slate-200/80">
-                                {unidadSeleccionada.permiteDecimales ? (
-                                  <>
-                                    {unidadSeleccionada.pasoIncremento ===
-                                      0.25 && (
-                                      <button
-                                        type="button"
-                                        onClick={() =>
-                                          agregarAlCarrito(
-                                            prod,
-                                            0.25,
-                                            unidadSeleccionada
-                                          )
-                                        }
-                                        className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-200 border border-slate-300 text-slate-900 font-bold text-xs transition"
-                                        title={`Agregar 0.25 ${unidadSeleccionada.unidadEtiqueta}`}
-                                      >
-                                        +0.25 {unidadSeleccionada.unidadEtiqueta}
-                                      </button>
-                                    )}
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        agregarAlCarrito(
-                                          prod,
-                                          0.5,
-                                          unidadSeleccionada
-                                        )
-                                      }
-                                      className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-200 border border-slate-300 text-slate-900 font-bold text-xs transition"
-                                      title={`Agregar medio (${unidadSeleccionada.unidadEtiqueta})`}
-                                    >
-                                      +0.5 {unidadSeleccionada.unidadEtiqueta}
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        agregarAlCarrito(
-                                          prod,
-                                          1.5,
-                                          unidadSeleccionada
-                                        )
-                                      }
-                                      className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-200 border border-slate-300 text-slate-900 font-bold text-xs transition"
-                                      title={`Agregar 1.5 ${unidadSeleccionada.unidadEtiqueta}`}
-                                    >
-                                      +1.5 {unidadSeleccionada.unidadEtiqueta}
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        agregarAlCarrito(
-                                          prod,
-                                          1,
-                                          unidadSeleccionada
-                                        )
-                                      }
-                                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-green-700 hover:bg-green-800 text-white font-bold text-xs transition shadow-2xs"
-                                    >
-                                      <Plus className="w-3.5 h-3.5" />1{" "}
-                                      {unidadSeleccionada.unidadEtiqueta}
-                                    </button>
-                                  </>
-                                ) : (
-                                  <>
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        agregarAlCarrito(
-                                          prod,
-                                          1,
-                                          unidadSeleccionada
-                                        )
-                                      }
-                                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-green-700 hover:bg-green-800 text-white font-bold text-xs transition shadow-2xs"
-                                    >
-                                      <Plus className="w-3.5 h-3.5" />1{" "}
-                                      {unidadSeleccionada.unidadEtiqueta}
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        agregarAlCarrito(
-                                          prod,
-                                          2,
-                                          unidadSeleccionada
-                                        )
-                                      }
-                                      className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-200 border border-slate-300 text-slate-900 font-bold text-xs transition"
-                                    >
-                                      +2 {unidadSeleccionada.unidadEtiqueta}
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        agregarAlCarrito(
-                                          prod,
-                                          5,
-                                          unidadSeleccionada
-                                        )
-                                      }
-                                      className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-200 border border-slate-300 text-slate-900 font-bold text-xs transition"
-                                    >
-                                      +5 {unidadSeleccionada.unidadEtiqueta}
-                                    </button>
-                                    {calculoUnidadSeleccionada.tieneReglaDescuento &&
-                                      calculoUnidadSeleccionada.umbralMinimo >
-                                        1 && (
-                                        <button
-                                          type="button"
-                                          onClick={() =>
-                                            agregarAlCarrito(
-                                              prod,
-                                              calculoUnidadSeleccionada.umbralMinimo,
-                                              unidadSeleccionada
-                                            )
-                                          }
-                                          className="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 border border-amber-600 text-slate-950 font-black text-xs transition shadow-2xs"
-                                          title={`Agregar ${
-                                            calculoUnidadSeleccionada.umbralMinimo
-                                          } ${
-                                            unidadSeleccionada.unidadEtiqueta
-                                          } respetando precio de Tonelada (${formatearMoneda(
-                                            calculoUnidadSeleccionada.precioUnidadCompletaConDescuento
-                                          )} c/u)`}
-                                        >
-                                          +
-                                          {
-                                            calculoUnidadSeleccionada.umbralMinimo
-                                          }{" "}
-                                          {unidadSeleccionada.unidadEtiqueta}{" "}
-                                          (Precio Ton.)
-                                        </button>
-                                      )}
-                                  </>
-                                )}
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
+              {/* Estado contraído limpio para mantener simetría cuando no se ha desplegado */}
+              {!catalogoDesplegado && (
+                <div className="lg:flex-1 lg:min-h-0 flex items-center justify-center border-2 border-dashed border-slate-300 rounded-xl bg-white/75 p-6 text-center">
+                  <div className="max-w-md space-y-2.5">
+                    <div className="w-11 h-11 rounded-2xl bg-blue-50 border border-blue-200 text-blue-700 flex items-center justify-center mx-auto">
+                      <LayoutGrid className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-black text-slate-900">
+                        Catálogo de Materiales ({productos.length} registrados)
+                      </h3>
+                      <p className="text-xs text-slate-600 mt-1">
+                        Elige una categoría arriba, presiona <strong>F1</strong>{" "}
+                        o busca con <strong>F2</strong> para ver precios por
+                        unidad, existencias y agregar directo a la nota.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setCatalogoDesplegado(true)}
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-black transition shadow-sm"
+                    >
+                      <LayoutGrid className="w-4 h-4" />
+                      Desplegar Catálogo Completo
+                    </button>
                   </div>
                 </div>
               )}
 
-              {/* Tira inferior de Notas Recientes (Se oculta automáticamente al desplegar el catálogo) */}
-              {!catalogoDesplegado && (
-                <div className="lg:flex-1 lg:min-h-0 lg:overflow-y-auto">
-                <div className="bg-white border border-slate-300 rounded-xl p-4 shadow-2xs">
-                <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                    <FileText className="w-4 h-4 text-blue-700" />
-                    Notas de Remisión Recientes (Ticket QR y Visualización de
-                    Imágenes de Respaldo)
-                  </h3>
-                  <span className="text-[11px] text-slate-500">
-                    Sube o visualiza fotos de respaldo en cada nota
-                  </span>
-                </div>
+              {/* Rediseño completo de tarjetas del catálogo al desplegar */}
+              {catalogoDesplegado && (
+                <div className="lg:flex-1 lg:min-h-0 lg:overflow-y-auto lg:pr-1">
+                  {productosFiltrados.length === 0 ? (
+                    <div className="border-2 border-dashed border-slate-300 rounded-xl bg-white p-8 text-center space-y-2.5">
+                      <Search className="w-7 h-7 text-slate-400 mx-auto" />
+                      <p className="text-sm font-black text-slate-800">
+                        No hay materiales que coincidan con tu búsqueda
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        Prueba otro nombre, código SKU o vuelve a mostrar todas
+                        las categorías.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setBusqueda("");
+                          setCategoriaActiva("TODOS");
+                        }}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                        Mostrar todo el catálogo
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-2.5 pb-1">
+                      {productosFiltrados.map((prod) => {
+                        const enAlerta = prod.stockActual <= prod.stockMinimo;
+                        const itemEnCarrito = carrito.find(
+                          (c) => c.productoId === prod.id
+                        );
+                        const unidadesProd = obtenerUnidadesProducto(prod);
+                        const unidadActivaId =
+                          unidadCatalogoActiva[prod.id] || null;
+                        const unidadSeleccionada = unidadesProd.find(
+                          (u) => u.unidadMedida === unidadActivaId
+                        );
+                        const unidadPrincipal: UnidadVentaProducto =
+                          unidadesProd[0] || {
+                            unidadMedida: prod.unidadMedida,
+                            unidadEtiqueta: prod.unidadEtiqueta,
+                            precioUnitario: prod.precioUnitario,
+                            permiteDecimales: prod.permiteDecimales,
+                            pasoIncremento: prod.pasoIncremento,
+                          };
+                        const unidadVista = unidadSeleccionada || unidadPrincipal;
+                        const calculoUnidadSeleccionada = unidadSeleccionada
+                          ? calcularPrecioUnidadConDescuento(
+                              unidadSeleccionada,
+                              1
+                            )
+                          : null;
+                        const equivUnidadSeleccionada = unidadSeleccionada
+                          ? calcularEquivalenciaStockUnidad(
+                              prod,
+                              unidadSeleccionada,
+                              1
+                            )
+                          : null;
+                        const primeraSecundaria = unidadesProd.find(
+                          (u) => u.unidadMedida !== prod.unidadMedida
+                        );
+                        const equivPrimeraSecundaria = primeraSecundaria
+                          ? calcularEquivalenciaStockUnidad(
+                              prod,
+                              primeraSecundaria,
+                              1
+                            )
+                          : null;
+                        const tieneAlgunDescuento = unidadesProd.some(
+                          (u) =>
+                            u.aplicaDescuentoUnidadCompleta &&
+                            (Number(u.valorDescuento || 0) > 0 ||
+                              Number(u.precioMayoreoPorUnidad || 0) > 0)
+                        );
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
-                  {notasConfirmadas.slice(0, 3).map((n) => (
-                    <div
-                      key={n.id}
-                      className={`p-3 rounded-xl border flex flex-col justify-between gap-2 ${
-                        n.estatusPago === "EN_REVISION"
-                          ? "bg-amber-50 border-amber-400"
-                          : "bg-[#F8F9FA] border-slate-300"
-                      }`}
-                    >
-                      <div>
-                        <div className="flex items-center justify-between">
-                          <span className="font-black text-sm text-slate-900">
-                            {n.folio}
-                          </span>
-                          <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                              n.estatusPago === "PAGADO"
-                                ? "bg-green-100 text-green-800"
-                                : n.estatusPago === "EN_REVISION"
-                                ? "bg-amber-300 text-amber-950"
-                                : "bg-slate-200 text-slate-800"
+                        return (
+                          <div
+                            key={prod.id}
+                            className={`bg-white rounded-xl border p-3 transition-all flex flex-col justify-between gap-2 ${
+                              itemEnCarrito
+                                ? "border-2 border-green-700 ring-2 ring-green-700/15 shadow-xs"
+                                : enAlerta
+                                ? "border-2 border-amber-400 shadow-2xs"
+                                : "border-slate-300 hover:border-blue-500 shadow-2xs"
                             }`}
                           >
-                            {n.estatusPago.replace("_", " ")}
-                          </span>
-                        </div>
-                        <p className="text-xs font-bold text-slate-800 truncate mt-0.5">
-                          {n.nombreCliente}
-                        </p>
-                        <p className="text-[11px] text-slate-500 truncate">
-                          {n.direccionEntregaObra}
-                        </p>
+                            {/* Cabecera superior compacta: SKU + Categoría | Stock + Editar */}
+                            <div className="space-y-1.5">
+                              <div className="flex items-center justify-between gap-1.5">
+                                <div className="flex items-center gap-1.5 min-w-0">
+                                  <span className="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-[10px] font-mono font-extrabold text-slate-700 shrink-0">
+                                    {prod.codigo}
+                                  </span>
+                                  <span className="text-[10px] font-bold uppercase tracking-wide text-slate-500 truncate">
+                                    {prod.categoria}
+                                  </span>
+                                  {itemEnCarrito && (
+                                    <span className="px-1.5 py-0.5 rounded-full bg-green-100 border border-green-300 text-green-800 text-[9px] font-black shrink-0">
+                                      En nota
+                                    </span>
+                                  )}
+                                </div>
 
-                        {/* Miniaturas clicables si la nota tiene imágenes de respaldo */}
-                        {n.archivosAdjuntos.length > 0 && (
-                          <div className="mt-2 flex items-center gap-1.5 overflow-x-auto py-1">
-                            {n.archivosAdjuntos.map((adj) => (
-                              <button
-                                key={adj.id}
-                                type="button"
-                                onClick={() =>
-                                  setVisorAdjuntoActivo({
-                                    adjunto: adj,
-                                    folioNota: n.folio,
-                                  })
-                                }
-                                className="inline-flex items-center gap-1 px-2 py-1 rounded bg-blue-100 hover:bg-blue-200 border border-blue-300 text-blue-950 text-[10px] font-bold shrink-0 transition"
-                                title="Haz clic para visualizar la imagen de respaldo"
-                              >
-                                <Eye className="w-3 h-3 text-blue-700" />
-                                Ver Foto ({adj.tipoArchivo.split("_")[0]})
-                              </button>
-                            ))}
+                                <span
+                                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                                    enAlerta
+                                      ? "bg-amber-100 text-amber-900 border border-amber-400"
+                                      : "bg-slate-100 text-slate-700 border border-slate-200"
+                                  }`}
+                                  title={
+                                    primeraSecundaria && equivPrimeraSecundaria
+                                      ? `Equivalente: ${formatearCantidadStock(
+                                          equivPrimeraSecundaria.stockDisponibleEnUnidad
+                                        )} ${primeraSecundaria.unidadEtiqueta}`
+                                      : undefined
+                                  }
+                                >
+                                  {enAlerta ? "⚠ " : ""}
+                                  {unidadSeleccionada &&
+                                  equivUnidadSeleccionada &&
+                                  !equivUnidadSeleccionada.esUnidadPrincipal
+                                    ? `${formatearCantidadStock(
+                                        equivUnidadSeleccionada.stockDisponibleEnUnidad
+                                      )} ${unidadSeleccionada.unidadEtiqueta}`
+                                    : `${formatearCantidadStock(
+                                        prod.stockActual
+                                      )} ${prod.unidadEtiqueta}`}
+                                </span>
+                              </div>
+
+                              {/* Título del producto + Precio visible de inmediato */}
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="min-w-0">
+                                  <h3 className="text-[13px] font-black text-slate-900 leading-snug line-clamp-2">
+                                    {prod.nombre}
+                                  </h3>
+                                  {prod.ubicacionPatio && (
+                                    <p className="text-[10px] font-medium text-slate-500 flex items-center gap-1 mt-0.5 truncate">
+                                      <MapPin className="w-2.5 h-2.5 text-slate-400 shrink-0" />
+                                      <span className="truncate">
+                                        {prod.ubicacionPatio}
+                                      </span>
+                                    </p>
+                                  )}
+                                </div>
+
+                                <div className="text-right shrink-0">
+                                  <span className="text-sm font-black text-slate-900 block leading-none">
+                                    {formatearMoneda(unidadVista.precioUnitario)}
+                                  </span>
+                                  <span className="text-[10px] font-bold text-slate-500">
+                                    / {unidadVista.unidadEtiqueta}
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Selector interactivo de unidades con icono + nombre + precio */}
+                            <div className="pt-2 border-t border-slate-200/80 space-y-2">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                {unidadesProd.map((u) => {
+                                  const activa =
+                                    unidadActivaId === u.unidadMedida;
+                                  const enCarritoEstaUnidad = carrito.some(
+                                    (c) =>
+                                      c.productoId === prod.id &&
+                                      (c.unidadMedida || prod.unidadMedida) ===
+                                        u.unidadMedida
+                                  );
+
+                                  return (
+                                    <button
+                                      key={`${prod.id}-${u.unidadMedida}`}
+                                      type="button"
+                                      onClick={() =>
+                                        setUnidadCatalogoActiva((prev) => ({
+                                          ...prev,
+                                          [prod.id]:
+                                            prev[prod.id] === u.unidadMedida
+                                              ? null
+                                              : u.unidadMedida,
+                                        }))
+                                      }
+                                      title={`${u.unidadEtiqueta} — ${formatearMoneda(
+                                        u.precioUnitario
+                                      )}${
+                                        u.aplicaDescuentoUnidadCompleta &&
+                                        (u.valorDescuento || 0) > 0
+                                          ? " (con descuento en unidad completa)"
+                                          : ""
+                                      }`}
+                                      className={`relative inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border text-[11px] font-bold transition ${
+                                        activa
+                                          ? "bg-slate-900 text-white border-slate-900 shadow-xs"
+                                          : enCarritoEstaUnidad
+                                          ? "bg-green-50 text-green-900 border-green-600 hover:bg-green-100"
+                                          : "bg-[#F8F9FA] text-slate-700 border-slate-300 hover:border-blue-600 hover:bg-blue-50/50"
+                                      }`}
+                                    >
+                                      <IconoUnidadMedida
+                                        unidad={u.unidadMedida}
+                                        className={`w-3.5 h-3.5 shrink-0 ${
+                                          activa
+                                            ? "text-amber-300"
+                                            : enCarritoEstaUnidad
+                                            ? "text-green-700"
+                                            : "text-blue-700"
+                                        }`}
+                                      />
+                                      <span>{u.unidadEtiqueta}</span>
+                                      <span
+                                        className={`font-mono text-[10px] ${
+                                          activa
+                                            ? "text-amber-200"
+                                            : "text-slate-500"
+                                        }`}
+                                      >
+                                        {formatearMoneda(u.precioUnitario)}
+                                      </span>
+                                      {enCarritoEstaUnidad && (
+                                        <span className="w-1.5 h-1.5 rounded-full bg-green-600 shrink-0" />
+                                      )}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+
+                              {/* Barra rápida cuando no hay unidad expandida vs panel completo de fracciones/enteros */}
+                              {!unidadSeleccionada ? (
+                                <div className="flex items-center justify-between gap-2 pt-0.5">
+                                  <span className="text-[10px] font-semibold text-slate-500 truncate">
+                                    {tieneAlgunDescuento
+                                      ? "Toca unidad para ver mayoreo/fracciones"
+                                      : "Toca unidad para más cantidades"}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      agregarAlCarrito(prod, 1, unidadPrincipal)
+                                    }
+                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-green-700 hover:bg-green-800 text-white text-[11px] font-extrabold transition shadow-2xs shrink-0"
+                                    title={`Agregar rápido 1 ${unidadPrincipal.unidadEtiqueta} a la nota`}
+                                  >
+                                    <Plus className="w-3 h-3" />1{" "}
+                                    {unidadPrincipal.unidadEtiqueta}
+                                  </button>
+                                </div>
+                              ) : (
+                                calculoUnidadSeleccionada && (
+                                  <div className="bg-[#F8F9FA] border border-slate-200 rounded-lg p-2 space-y-1.5">
+                                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                                      {equivUnidadSeleccionada && (
+                                        <span className="px-1.5 py-0.5 rounded bg-blue-50 border border-blue-200 text-blue-900 text-[10px] font-bold">
+                                          Disp:{" "}
+                                          <strong>
+                                            {formatearCantidadStock(
+                                              equivUnidadSeleccionada.stockDisponibleEnUnidad
+                                            )}{" "}
+                                            {unidadSeleccionada.unidadEtiqueta}
+                                          </strong>
+                                          {!equivUnidadSeleccionada.esUnidadPrincipal
+                                            ? ` (${equivUnidadSeleccionada.textoRelacion})`
+                                            : ""}
+                                        </span>
+                                      )}
+
+                                      {calculoUnidadSeleccionada.tieneReglaDescuento && (
+                                        <span className="px-1.5 py-0.5 rounded-full bg-green-100 border border-green-300 text-green-900 text-[10px] font-black">
+                                          {calculoUnidadSeleccionada.umbralMinimo >
+                                          1
+                                            ? `≥${calculoUnidadSeleccionada.umbralMinimo} (${
+                                                calculoUnidadSeleccionada.esPrecioToneladaMayoreo
+                                                  ? "Ton."
+                                                  : "May."
+                                              }): `
+                                            : "Completa: "}
+                                          {formatearMoneda(
+                                            calculoUnidadSeleccionada.precioUnidadCompletaConDescuento
+                                          )}{" "}
+                                          c/u
+                                        </span>
+                                      )}
+                                    </div>
+
+                                    <div className="flex items-center gap-1 flex-wrap justify-end pt-1 border-t border-slate-200/80">
+                                      {unidadSeleccionada.permiteDecimales ? (
+                                        <>
+                                          {unidadSeleccionada.pasoIncremento ===
+                                            0.25 && (
+                                            <button
+                                              type="button"
+                                              onClick={() =>
+                                                agregarAlCarrito(
+                                                  prod,
+                                                  0.25,
+                                                  unidadSeleccionada
+                                                )
+                                              }
+                                              className="px-2 py-1 rounded-md bg-white hover:bg-slate-200 border border-slate-300 text-slate-900 font-bold text-[11px] transition"
+                                            >
+                                              +0.25
+                                            </button>
+                                          )}
+                                          <button
+                                            type="button"
+                                            onClick={() =>
+                                              agregarAlCarrito(
+                                                prod,
+                                                0.5,
+                                                unidadSeleccionada
+                                              )
+                                            }
+                                            className="px-2 py-1 rounded-md bg-white hover:bg-slate-200 border border-slate-300 text-slate-900 font-bold text-[11px] transition"
+                                          >
+                                            +0.5
+                                          </button>
+                                          <button
+                                            type="button"
+                                            onClick={() =>
+                                              agregarAlCarrito(
+                                                prod,
+                                                1.5,
+                                                unidadSeleccionada
+                                              )
+                                            }
+                                            className="px-2 py-1 rounded-md bg-white hover:bg-slate-200 border border-slate-300 text-slate-900 font-bold text-[11px] transition"
+                                          >
+                                            +1.5
+                                          </button>
+                                          <button
+                                            type="button"
+                                            onClick={() =>
+                                              agregarAlCarrito(
+                                                prod,
+                                                1,
+                                                unidadSeleccionada
+                                              )
+                                            }
+                                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-green-700 hover:bg-green-800 text-white font-extrabold text-[11px] transition shadow-2xs"
+                                          >
+                                            <Plus className="w-3 h-3" />1{" "}
+                                            {unidadSeleccionada.unidadEtiqueta}
+                                          </button>
+                                        </>
+                                      ) : (
+                                        <>
+                                          <button
+                                            type="button"
+                                            onClick={() =>
+                                              agregarAlCarrito(
+                                                prod,
+                                                1,
+                                                unidadSeleccionada
+                                              )
+                                            }
+                                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-green-700 hover:bg-green-800 text-white font-extrabold text-[11px] transition shadow-2xs"
+                                          >
+                                            <Plus className="w-3 h-3" />1{" "}
+                                            {unidadSeleccionada.unidadEtiqueta}
+                                          </button>
+                                          <button
+                                            type="button"
+                                            onClick={() =>
+                                              agregarAlCarrito(
+                                                prod,
+                                                2,
+                                                unidadSeleccionada
+                                              )
+                                            }
+                                            className="px-2 py-1 rounded-md bg-white hover:bg-slate-200 border border-slate-300 text-slate-900 font-bold text-[11px] transition"
+                                          >
+                                            +2
+                                          </button>
+                                          <button
+                                            type="button"
+                                            onClick={() =>
+                                              agregarAlCarrito(
+                                                prod,
+                                                5,
+                                                unidadSeleccionada
+                                              )
+                                            }
+                                            className="px-2 py-1 rounded-md bg-white hover:bg-slate-200 border border-slate-300 text-slate-900 font-bold text-[11px] transition"
+                                          >
+                                            +5
+                                          </button>
+                                          {calculoUnidadSeleccionada.tieneReglaDescuento &&
+                                            calculoUnidadSeleccionada.umbralMinimo >
+                                              1 && (
+                                              <button
+                                                type="button"
+                                                onClick={() =>
+                                                  agregarAlCarrito(
+                                                    prod,
+                                                    calculoUnidadSeleccionada.umbralMinimo,
+                                                    unidadSeleccionada
+                                                  )
+                                                }
+                                                className="px-2 py-1 rounded-md bg-amber-500 hover:bg-amber-400 border border-amber-600 text-slate-950 font-black text-[11px] transition shadow-2xs"
+                                                title={`Agregar ${
+                                                  calculoUnidadSeleccionada.umbralMinimo
+                                                } ${
+                                                  unidadSeleccionada.unidadEtiqueta
+                                                } respetando precio de Tonelada (${formatearMoneda(
+                                                  calculoUnidadSeleccionada.precioUnidadCompletaConDescuento
+                                                )} c/u)`}
+                                              >
+                                                +
+                                                {
+                                                  calculoUnidadSeleccionada.umbralMinimo
+                                                }{" "}
+                                                (Ton.)
+                                              </button>
+                                            )}
+                                        </>
+                                      )}
+                                    </div>
+                                  </div>
+                                )
+                              )}
+                            </div>
                           </div>
-                        )}
-                      </div>
-
-                      <div className="flex items-center justify-between pt-2 border-t border-slate-200/80">
-                        <span className="font-black text-xs text-slate-900">
-                          {formatearMoneda(n.total)}
-                        </span>
-                        <div className="flex items-center gap-1">
-                          <button
-                            type="button"
-                            onClick={() => setNotaDetalleActiva(n)}
-                            className="px-2 py-1 rounded bg-blue-700 hover:bg-blue-800 text-white text-[11px] font-bold"
-                          >
-                            Ver / QR
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setNotaEvidenciaActiva(n)}
-                            className="px-2 py-1 rounded bg-blue-100 hover:bg-blue-200 text-blue-900 text-[11px] font-bold flex items-center gap-1"
-                            title="Subir o ver fotos de respaldo"
-                          >
-                            <Camera className="w-3 h-3" />
-                            {n.archivosAdjuntos.length}
-                          </button>
-                        </div>
-                      </div>
+                        );
+                      })}
                     </div>
-                  ))}
+                  )}
                 </div>
-              </div>
-              </div>
               )}
             </section>
 
@@ -5098,6 +5068,97 @@ export default function PuntoDeVentaPage() {
           />
         )}
       </main>
+
+      {/* Tira fija de Notas de Remisión Recientes acoplada encima del pie de página */}
+      {vistaActiva === "POS" && notasConfirmadas.length > 0 && (
+        <section
+          aria-label="Notas de remisión recientes"
+          className="shrink-0 border-t border-slate-300 bg-white/95 px-3 pr-14 py-1.5 z-20 print:hidden"
+        >
+          <div className="flex items-center justify-between gap-2 mb-1">
+            <h3 className="text-[10px] font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+              <FileText className="w-3.5 h-3.5 text-blue-700" />
+              <span>Notas de Remisión Recientes</span>
+            </h3>
+            <span className="text-[10px] text-slate-500 hidden sm:inline">
+              Acceso rápido a Ticket QR y fotografías de respaldo
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+            {notasConfirmadas.slice(0, 3).map((n) => (
+              <div
+                key={n.id}
+                className={`px-2.5 py-1.5 rounded-lg border flex items-center justify-between gap-2 ${
+                  n.estatusPago === "EN_REVISION"
+                    ? "bg-amber-50 border-amber-400"
+                    : "bg-[#F8F9FA] border-slate-300"
+                }`}
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-black text-xs text-slate-900 shrink-0">
+                      {n.folio}
+                    </span>
+                    <span
+                      className={`px-1.5 py-0.5 rounded-full text-[9px] font-bold shrink-0 ${
+                        n.estatusPago === "PAGADO"
+                          ? "bg-green-100 text-green-800"
+                          : n.estatusPago === "EN_REVISION"
+                          ? "bg-amber-300 text-amber-950"
+                          : "bg-slate-200 text-slate-800"
+                      }`}
+                    >
+                      {n.estatusPago.replace("_", " ")}
+                    </span>
+                    <span className="font-black text-xs text-slate-900 ml-auto shrink-0">
+                      {formatearMoneda(n.total)}
+                    </span>
+                  </div>
+                  <p className="text-[10px] font-semibold text-slate-600 truncate mt-0.5">
+                    {n.nombreCliente} • {n.direccionEntregaObra}
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-1 shrink-0">
+                  {n.archivosAdjuntos.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setVisorAdjuntoActivo({
+                          adjunto: n.archivosAdjuntos[0],
+                          folioNota: n.folio,
+                        })
+                      }
+                      className="p-1.5 rounded-md bg-blue-100 hover:bg-blue-200 border border-blue-300 text-blue-900 transition"
+                      title={`Ver imagen de respaldo (${n.archivosAdjuntos[0].tipoArchivo.split("_")[0]})`}
+                      aria-label={`Ver foto adjunta de ${n.folio}`}
+                    >
+                      <Eye className="w-3 h-3 text-blue-700" />
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setNotaDetalleActiva(n)}
+                    className="px-2 py-1 rounded-md bg-blue-700 hover:bg-blue-800 text-white text-[10px] font-bold transition"
+                  >
+                    Ver / QR
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setNotaEvidenciaActiva(n)}
+                    className="px-1.5 py-1 rounded-md bg-blue-100 hover:bg-blue-200 text-blue-900 text-[10px] font-bold inline-flex items-center gap-0.5 transition"
+                    title="Subir o ver fotos de respaldo"
+                  >
+                    <Camera className="w-3 h-3" />
+                    <span>{n.archivosAdjuntos.length}</span>
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Pie de página fijo al borde inferior con identidad del software */}
       <footer className="shrink-0 border-t border-slate-200 bg-white/90 px-3 py-1.5 text-[11px] text-slate-500 z-20 print:hidden">

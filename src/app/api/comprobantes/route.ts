@@ -133,15 +133,21 @@ export async function POST(request: NextRequest) {
       "EVIDENCIA_CARGA",
       "EVIDENCIA_ENTREGA",
       "FIRMA_RECIBIDO",
+      "NOTA_FISICA",
     ]);
     const tipoFinal = tiposValidos.has(tipoArchivo)
       ? tipoArchivo
       : "COMPROBANTE_TRANSFERENCIA";
     const esComprobantePago = tipoFinal === "COMPROBANTE_TRANSFERENCIA";
 
+    const prefijoArchivo = esComprobantePago
+      ? "comprobante"
+      : tipoFinal === "NOTA_FISICA"
+      ? "nota_fisica"
+      : "evidencia";
     const urlPersistida = persistirArchivoEnUploads(
       urlArchivo,
-      `${esComprobantePago ? "comprobante" : "evidencia"}_${notaExistente.folio}`,
+      `${prefijoArchivo}_${notaExistente.folio}`,
       nombreOriginal || "comprobante.jpg"
     );
 

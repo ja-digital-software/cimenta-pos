@@ -61,11 +61,16 @@ function PortalComprobantesContent() {
   const [buscandoNota, setBuscandoNota] = useState(false);
   const [errorBusqueda, setErrorBusqueda] = useState("");
 
-  // Tipo de evidencia a subir (Comprobante de cliente o fotografía de patio/entrega)
+  // Tipo de evidencia a subir (Comprobante de cliente, Nota Física o fotografía de patio/entrega)
   const [tipoSubida, setTipoSubida] = useState<
-    "COMPROBANTE_TRANSFERENCIA" | "EVIDENCIA_CARGA" | "EVIDENCIA_ENTREGA"
+    | "COMPROBANTE_TRANSFERENCIA"
+    | "EVIDENCIA_CARGA"
+    | "EVIDENCIA_ENTREGA"
+    | "NOTA_FISICA"
   >(
-    tipoParam === "EVIDENCIA_CARGA" || tipoParam === "EVIDENCIA_ENTREGA"
+    tipoParam === "EVIDENCIA_CARGA" ||
+      tipoParam === "EVIDENCIA_ENTREGA" ||
+      tipoParam === "NOTA_FISICA"
       ? tipoParam
       : "COMPROBANTE_TRANSFERENCIA"
   );
@@ -229,6 +234,8 @@ function PortalComprobantesContent() {
       : descripcionEvidencia.trim() ||
         (tipoSubida === "EVIDENCIA_CARGA"
           ? "Evidencia fotográfica de carga en patio (móvil)"
+          : tipoSubida === "NOTA_FISICA"
+          ? "Respaldo fotográfico de Nota Física (móvil)"
           : "Evidencia fotográfica de entrega en obra (móvil)");
 
     const nuevoAdjunto: ArchivoAdjuntoItem = {
@@ -237,9 +244,13 @@ function PortalComprobantesContent() {
       tipoArchivo: tipoArchivoPayload,
       nombreOriginal:
         nombreArchivo ||
-        `${esComprobantePago ? "Comprobante" : "Evidencia"}_${
-          notaEncontrada.folio
-        }.jpg`,
+        `${
+          esComprobantePago
+            ? "Comprobante"
+            : tipoSubida === "NOTA_FISICA"
+            ? "NotaFisica"
+            : "Evidencia"
+        }_${notaEncontrada.folio}.jpg`,
       mimeType: compresion.mimeType,
       tamanoBytes: compresion.tamanoFinalBytes,
       tamanoOriginalBytes: compresion.tamanoOriginalBytes,
@@ -637,7 +648,7 @@ function PortalComprobantesContent() {
                 <span className="block text-[11px] font-extrabold uppercase text-slate-600 mb-2">
                   Tipo de Archivo a Adjuntar
                 </span>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
                   <button
                     type="button"
                     onClick={() => setTipoSubida("COMPROBANTE_TRANSFERENCIA")}
@@ -674,6 +685,18 @@ function PortalComprobantesContent() {
                     <Truck className="w-4 h-4 shrink-0" />
                     Foto Entrega / Obra
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => setTipoSubida("NOTA_FISICA")}
+                    className={`flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border text-xs font-extrabold transition ${
+                      tipoSubida === "NOTA_FISICA"
+                        ? "bg-indigo-700 text-white border-indigo-800 shadow-2xs"
+                        : "bg-[#F8F9FA] text-slate-700 border-slate-300 hover:bg-slate-100"
+                    }`}
+                  >
+                    <FileText className="w-4 h-4 shrink-0" />
+                    Nota Física
+                  </button>
                 </div>
               </div>
 
@@ -681,6 +704,8 @@ function PortalComprobantesContent() {
                 <label className="block text-xs font-extrabold uppercase text-slate-700">
                   {tipoSubida === "COMPROBANTE_TRANSFERENCIA"
                     ? "2. Subir Comprobante de Transferencia (JPG, PNG, WEBP o PDF)"
+                    : tipoSubida === "NOTA_FISICA"
+                    ? "2. Subir Fotografía o Escaneo de Nota Física (JPG, PNG, WEBP o PDF)"
                     : "2. Tomar o Seleccionar Foto de Evidencia (JPG, PNG, WEBP o PDF)"}
                 </label>
                 {tipoSubida === "COMPROBANTE_TRANSFERENCIA" && (
@@ -700,6 +725,8 @@ function PortalComprobantesContent() {
                 <span className="text-sm font-bold text-slate-900">
                   {tipoSubida === "COMPROBANTE_TRANSFERENCIA"
                     ? "Selecciona o toma captura de tu transferencia bancaria"
+                    : tipoSubida === "NOTA_FISICA"
+                    ? "Toca aquí para fotografiar o subir la nota física"
                     : "Toca aquí para tomar foto con la cámara o elegir de la galería"}
                 </span>
                 <span className="text-xs text-slate-500 mt-0.5">
@@ -775,13 +802,19 @@ function PortalComprobantesContent() {
               ) : (
                 <div>
                   <label className="block text-[11px] font-extrabold uppercase text-slate-600 mb-1">
-                    Comentario de Evidencia / Chofer / Obra (Opcional)
+                    {tipoSubida === "NOTA_FISICA"
+                      ? "Observaciones de la Nota Física (Opcional)"
+                      : "Comentario de Evidencia / Chofer / Obra (Opcional)"}
                   </label>
                   <input
                     type="text"
                     value={descripcionEvidencia}
                     onChange={(e) => setDescripcionEvidencia(e.target.value)}
-                    placeholder="Ej. Camioneta cargada con 20 bultos en portón principal"
+                    placeholder={
+                      tipoSubida === "NOTA_FISICA"
+                        ? "Ej. Nota física firmada en patio / copia recibida"
+                        : "Ej. Camioneta cargada con 20 bultos en portón principal"
+                    }
                     className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-900"
                   />
                 </div>
@@ -793,6 +826,8 @@ function PortalComprobantesContent() {
                 className={`w-full py-3.5 px-4 rounded-xl disabled:bg-slate-300 font-black text-sm shadow-xs transition flex items-center justify-center gap-2 ${
                   tipoSubida === "COMPROBANTE_TRANSFERENCIA"
                     ? "bg-amber-500 hover:bg-amber-600 text-slate-950"
+                    : tipoSubida === "NOTA_FISICA"
+                    ? "bg-indigo-700 hover:bg-indigo-800 text-white"
                     : "bg-slate-900 hover:bg-slate-800 text-white"
                 }`}
               >
@@ -801,6 +836,8 @@ function PortalComprobantesContent() {
                   ? "ENVIANDO AL SERVIDOR CIMENTA..."
                   : tipoSubida === "COMPROBANTE_TRANSFERENCIA"
                   ? 'ENVIAR COMPROBANTE Y PONER NOTA "EN REVISIÓN"'
+                  : tipoSubida === "NOTA_FISICA"
+                  ? "SUBIR NOTA FÍSICA A ESTA NOTA"
                   : "SUBIR EVIDENCIA FOTOGRÁFICA A ESTA NOTA"}
               </button>
             </form>
@@ -827,6 +864,25 @@ function PortalComprobantesContent() {
                           />
                         )}
                         <div className="min-w-0">
+                          <span
+                            className={`inline-block px-2 py-0.5 rounded text-[10px] font-extrabold uppercase mb-1 ${
+                              adj.tipoArchivo === "COMPROBANTE_TRANSFERENCIA"
+                                ? "bg-amber-100 text-amber-900 border border-amber-300"
+                                : adj.tipoArchivo === "NOTA_FISICA"
+                                ? "bg-indigo-50 text-indigo-800 border border-indigo-200"
+                                : "bg-blue-50 text-blue-800 border border-blue-200"
+                            }`}
+                          >
+                            {adj.tipoArchivo === "NOTA_FISICA"
+                              ? "Nota Física"
+                              : adj.tipoArchivo === "COMPROBANTE_TRANSFERENCIA"
+                              ? "Comprobante SPEI"
+                              : adj.tipoArchivo === "EVIDENCIA_CARGA"
+                              ? "Foto Carga / Patio"
+                              : adj.tipoArchivo === "EVIDENCIA_ENTREGA"
+                              ? "Foto Entrega / Obra"
+                              : adj.tipoArchivo.replace(/_/g, " ")}
+                          </span>
                           <p className="font-bold text-slate-900 truncate">
                             {adj.nombreOriginal}
                           </p>

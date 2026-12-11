@@ -50,7 +50,8 @@ export type TipoArchivoAdjunto =
   | "EVIDENCIA_CARGA"
   | "EVIDENCIA_ENTREGA"
   | "FIRMA_RECIBIDO"
-  | "COMPROBANTE_TRANSFERENCIA";
+  | "COMPROBANTE_TRANSFERENCIA"
+  | "NOTA_FISICA";
 
 export interface ProductoItem {
   id: string;

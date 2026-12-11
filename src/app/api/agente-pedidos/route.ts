@@ -1391,7 +1391,8 @@ async function cargarBaseDatosTiempoReal(
           | "EVIDENCIA_CARGA"
           | "EVIDENCIA_ENTREGA"
           | "FIRMA_RECIBIDO"
-          | "COMPROBANTE_TRANSFERENCIA",
+          | "COMPROBANTE_TRANSFERENCIA"
+          | "NOTA_FISICA",
         nombreOriginal: a.nombreOriginal,
         mimeType: a.mimeType,
         tamanoBytes: a.tamanoBytes,

@@ -104,7 +104,7 @@ export const APP_CONFIG: AppConfig = {
   subtituloSoftware: "Punto de Venta para Materiales de Construcción",
   esloganSoftware: "Control firme desde el patio hasta la obra",
   firmaDesarrolladora: "J&A Digital Software",
-  version: "1.0.1",
+  version: "1.0.2",
   versionCorta: "1.0",
 
   // Datos Configurables por defecto de la Materialista (Cliente)
@@ -116,9 +116,9 @@ export const APP_CONFIG: AppConfig = {
     subtitulo: "Punto de Venta para Materiales de Construcción",
     eslogan: "Control firme desde el patio hasta la obra",
     desarrollador: "J&A Digital Software",
-    version: "1.0.1",
+    version: "1.0.2",
     versionCorta: "1.0",
-    leyendaPiePos: "Cimenta v1.0.1 · Desarrollado por J&A Digital Software",
+    leyendaPiePos: "Cimenta v1.0.2 · Desarrollado por J&A Digital Software",
     leyendaPiePortal:
       "Portal de Comprobantes impulsado por Cimenta · J&A Digital Software",
     leyendaPieTicket: "Emitido con Cimenta — J&A Digital Software",

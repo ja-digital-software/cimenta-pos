@@ -72,11 +72,16 @@ body {
     background-color: #152033;
   }
 
+  html.dark .bg-white\/95 {
+    background-color: rgba(21, 32, 51, 0.96);
+  }
+
   html.dark .bg-white\/90 {
     background-color: rgba(21, 32, 51, 0.92);
   }
 
-  html.dark .bg-white\/80 {
+  html.dark .bg-white\/80,
+  html.dark .bg-white\/75 {
     background-color: rgba(21, 32, 51, 0.85);
   }
 
